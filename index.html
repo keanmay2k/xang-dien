@@ -162,6 +162,7 @@ body:has(section[data-v="theo-thang"]:not([hidden])) #undo{bottom:calc(var(--nav
 #gate .two .fld{margin:0;min-width:0}
 #gate .fld input{width:100%;min-width:0;height:52px;font-size:22px;font-weight:600;text-align:center}
 #pick[hidden]{display:none!important}
+#fab{position:fixed;left:auto;right:12px;top:auto;bottom:calc(var(--navh,80px) + 12px);transform:none;width:auto;max-width:none;display:block;padding:0;border:0;background:none}#bNew{width:60px;height:60px;padding:0;gap:0;font-size:0;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;grid-column:auto!important}#fab.drag #bNew{transform:scale(1.08);box-shadow:0 10px 26px rgba(0,0,0,.55)}#fab:not(.drag){transition:left .18s,top .18s}
 </style>
 </head>
 <body>
@@ -187,7 +188,7 @@ body:has(section[data-v="theo-thang"]:not([hidden])) #undo{bottom:calc(var(--nav
   </div>
   <div class="sub" id="status" style="margin-top:14px;font-size:13px">Đang tải dữ liệu…</div>
   <div id="fab">
-    <button type="button" class="btn3d e3" id="bNew" aria-haspopup="dialog" style="grid-column:1/-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A2540" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nhập</button>
+    <button type="button" class="btn3d e3" id="bNew" aria-label="Nhập" aria-haspopup="dialog" style="grid-column:1/-1"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0A2540" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nhập</button>
   </div>
 </section>
 
@@ -917,8 +918,19 @@ const timer=setTimeout(()=>{if(!db)goLocal('Chưa kết nối được kho dữ 
 const resync=()=>{if(local){loadLocal();renderAll()}};
 window.addEventListener('storage',resync);window.addEventListener('pageshow',resync);window.addEventListener('focus',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync()});
 const pickShow=on=>{$('pick').hidden=!on;if($('qWrap').hidden)document.body.style.overflow=on?'hidden':''};
-$('bNew').onclick=()=>pickShow(true);
+$('bNew').onclick=()=>{if(fmoved)return;pickShow(true)};
 $('pick').addEventListener('click',e=>{if(e.target===$('pick')||e.target.closest('button'))pickShow(false)});
+const fab=$('fab'),fb=$('bNew'),FK='bs6fab',FS=60,FM=12;let fd=null,fmoved=false;
+const fRange=()=>{const nv=document.querySelector('nav.tabs'),nh=nv?nv.offsetHeight:80;return{minT:Math.max(48,(window.visualViewport?0:0)+48),maxT:Math.max(60,innerHeight-nh-FS-FM)}};
+const fLoad=()=>{try{const v=JSON.parse(localStorage.getItem(FK));if(v&&(v.s==='l'||v.s==='r')&&v.y>=0&&v.y<=1)return v}catch(e){}return{s:'r',y:1}};
+function fPlace(){const v=fLoad(),r=fRange();fab.style.right='auto';fab.style.bottom='auto';fab.style.left=(v.s==='l'?FM:innerWidth-FS-FM)+'px';fab.style.top=(r.minT+v.y*(r.maxT-r.minT))+'px'}
+fb.addEventListener('pointerdown',e=>{if(e.button>0)return;const b=fab.getBoundingClientRect();fd={id:e.pointerId,x:e.clientX,y:e.clientY,l:b.left,t:b.top};fmoved=false;try{fb.setPointerCapture(e.pointerId)}catch(_){}});
+fb.addEventListener('pointermove',e=>{if(!fd||e.pointerId!==fd.id)return;const dx=e.clientX-fd.x,dy=e.clientY-fd.y;if(!fmoved&&Math.hypot(dx,dy)<10)return;fmoved=true;fab.classList.add('drag');const r=fRange();
+  fab.style.left=Math.min(innerWidth-FS-4,Math.max(4,fd.l+dx))+'px';fab.style.top=Math.min(r.maxT,Math.max(r.minT,fd.t+dy))+'px'});
+const fEnd=e=>{if(!fd||(e&&e.pointerId!==fd.id))return;fd=null;fab.classList.remove('drag');if(!fmoved)return;const r=fRange(),b=fab.getBoundingClientRect(),s=b.left+FS/2<innerWidth/2?'l':'r',y=(b.top-r.minT)/Math.max(1,r.maxT-r.minT);
+  try{localStorage.setItem(FK,JSON.stringify({s,y:Math.min(1,Math.max(0,y))}))}catch(_){}fPlace();setTimeout(()=>{fmoved=false},60)};
+fb.addEventListener('pointerup',fEnd);fb.addEventListener('pointercancel',fEnd);
+window.addEventListener('resize',fPlace);window.addEventListener('orientationchange',()=>setTimeout(fPlace,200));fPlace();window.addEventListener('load',fPlace);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fPlace);setTimeout(fPlace,600);
 // ---- nhập nhanh: nói bằng micro bàn phím, xem lại rồi mới lưu ----
 const QD={'không':0,'một':1,'mốt':1,'hai':2,'ba':3,'bốn':4,'tư':4,'năm':5,'lăm':5,'nhăm':5,'sáu':6,'bảy':7,'bẩy':7,'tám':8,'chín':9};
 const QE=['kwh','kw','ký','kí','kg','số','chữ','kilo','kilowatt'],QX=['lít','lit','l','lits'];
@@ -1005,7 +1017,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 4.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 5.'}).catch(()=>{});
 </script>
 </body>
 </html>
