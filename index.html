@@ -457,14 +457,14 @@ const okOpen=o=>isO(o)&&(!o.date||isDay(o.date))&&['ev','hev','eq','ep','xq','xp
 // ---- storage ----
 const LK='bs6v2';
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){if(okOpen(d.open))open={...open,...d.open};logs=(d.logs||[]).filter(okLog);chots=(d.chots||[]).filter(okChot);xes=(d.xe||[]).filter(okXe)}lastBak=+localStorage.getItem('bs6bak')||0}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({open,logs,chots,xe:xes}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({open,logs,chots,xe:xes}))}catch(e){setTimeout(()=>toast('Chưa lưu được trên máy','Trình duyệt không cho ghi dữ liệu.',1),50)}}
 async function put(col,o){if(db)return db.doc(col+'/'+o.id).set(o);const a=col==='logs'?logs:col==='xe'?xes:chots;const i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);saveLocal();renderAll()}
 async function del(col,id){if(db)return db.doc(col+'/'+id).delete();if(col==='logs')logs=logs.filter(x=>x.id!==id);else if(col==='xe')xes=xes.filter(x=>x.id!==id);else chots=chots.filter(x=>x.id!==id);saveLocal();renderAll()}
 async function putOpen(){if(db)return db.doc('cfg/opening').set(open);saveLocal();renderAll()}
 function flash(el,t,bad){el.textContent=t;el.style.color=bad?'var(--pk2)':'var(--ok)';clearTimeout(el._t);el._t=setTimeout(()=>el.textContent='',5000)}
 function toast(t,d,bad){const el=$('toast');$('tIc').innerHTML=bad?'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 17h.01"/></svg>':'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A2540" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';$('tT').textContent=t;$('tD').textContent=d||'';el.classList.toggle('bad',!!bad);el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),bad?4000:3000)}
 $('toast').onclick=()=>$('toast').classList.remove('on');
-function confirmBtn(b,go){if(b.dataset.sure)return go();b.dataset.sure=1;const t=b.textContent;b.textContent='Chắc chắn?';b.style.borderColor='var(--pk2)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t;b.style.borderColor=''}},3000)}
+function confirmBtn(b,go){if(document.getElementById('ask'))return;const d=document.createElement('div');d.id='ask';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,24,.8)';d.innerHTML='<div class="hero" style="width:100%;max-width:340px;text-align:center"><div style="font-size:19px;font-weight:700">Xóa mục này?</div><button type="button" class="btn b-pink" style="width:100%;height:52px;margin-top:14px">Xóa</button><button type="button" class="btn b-ghost" style="width:100%;height:52px;margin-top:8px">Giữ lại</button></div>';const[y,n]=d.querySelectorAll('button');y.onclick=()=>{d.remove();go()};n.onclick=()=>d.remove();document.body.appendChild(d)}
 
 // ---- mất mạng, số bất thường ----
 const SLOW=6000,SLOWT='Chưa xác nhận được',SLOWM='Mạng chậm hoặc mất. Có mạng thì bấm Lưu lại, không bị ghi trùng.';
@@ -914,6 +914,8 @@ const timer=setTimeout(()=>{if(!db)goLocal('Chưa kết nối được kho dữ 
   db.collection('xe').onSnapshot(s=>{xes=s.docs.map(x=>({...x.data(),id:x.data().id||x.id})).filter(okXe);renderAll();ready()},err);
   db.doc('cfg/opening').onSnapshot(s=>{if(s.exists&&okOpen(s.data())){open={...open,...s.data()};renderOpen();renderAll();if(!editId)setKind(kind)}else if(open.date){open={date:'',ev:0,hev:0,eq:0,ep:0,xq:0,xp:0,car:''};dirty.clear();renderOpen();renderAll();if(!editId)setKind(kind)}if(!seenC){seenC=true;if(seenO)gateCheck()}else if(gateM)gateCheck();ready()},err);
 })();
+const resync=()=>{if(local){loadLocal();renderAll()}};
+window.addEventListener('storage',resync);window.addEventListener('pageshow',resync);window.addEventListener('focus',resync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resync()});
 // ---- nhập nhanh: nói bằng micro bàn phím, xem lại rồi mới lưu ----
 const QD={'không':0,'một':1,'mốt':1,'hai':2,'ba':3,'bốn':4,'tư':4,'năm':5,'lăm':5,'nhăm':5,'sáu':6,'bảy':7,'bẩy':7,'tám':8,'chín':9};
 const QE=['kwh','kw','ký','kí','kg','số','chữ','kilo','kilowatt'],QX=['lít','lit','l','lits'];
@@ -997,7 +999,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 3.'}).catch(()=>{});
 </script>
 </body>
 </html>
