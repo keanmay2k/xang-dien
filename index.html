@@ -175,6 +175,7 @@ body:has(section[data-v="theo-thang"]:not([hidden])) #undo{bottom:calc(var(--nav
     <button type="button" id="life" data-go="bao-cao" hidden></button>
   </div>
   <div id="bakAlert" hidden></div>
+  <div id="odoAlert" hidden></div>
   <div id="xeAlert" hidden></div>
   <div class="hero gold" style="margin-top:10px" id="hero"></div>
   <div class="card" style="margin-top:14px;padding:16px">
@@ -394,6 +395,7 @@ body:has(section[data-v="theo-thang"]:not([hidden])) #undo{bottom:calc(var(--nav
   <div class="sub" style="font-size:12.5px;margin-top:10px" id="gLast"></div>
   <button type="submit" class="btn b-sky" id="gSave" style="width:100%;height:50px;border-radius:14px;font-size:16px;margin-top:14px">Lưu và vào phần mềm</button>
   <div class="msg" id="gMsg" role="status"></div>
+  <button type="button" class="btn b-ghost" id="gLater" style="width:100%;margin-top:8px">Để sau</button>
   <button type="button" class="lnk" id="gSkip" style="width:100%" hidden></button>
 </form></div>
 <div id="pick" role="dialog" aria-modal="true" aria-labelledby="pT" hidden style="position:fixed;inset:0;z-index:12;background:rgba(4,12,24,.8);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)"><div class="hero" style="width:100%;max-width:440px;max-height:100%;overflow:auto;padding:18px 16px"><div class="row"><div id="pT" style="font-weight:700;font-size:19px">Nhập mới</div><button type="button" class="navb" id="pClose" aria-label="Đóng">✕</button></div><button type="button" class="btn b-sky" id="bQuick" style="width:100%;height:96px;border-radius:20px;font-size:20px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Nhập bằng giọng nói</button><div class="sub" style="text-align:center;margin:8px 0 0">Ví dụ: “sạc 7 ký giá 4000”</div><div class="sub" style="text-align:center;margin:18px 0 8px">hoặc nhập tay</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn b-ghost" data-add="e" style="height:60px;padding:0 6px;white-space:nowrap;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Sạc điện</button><button type="button" class="btn b-ghost" data-add="x" style="height:60px;padding:0 6px;white-space:nowrap;font-size:17px;color:var(--pk2);display:flex;align-items:center;justify-content:center;gap:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M3 22h12M6 7h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Đổ xăng</button></div></div></div>
@@ -456,9 +458,30 @@ const okXe=o=>isO(o)&&isDay(o.date)&&typeof o.type==='string'&&opt(o.cost)&&opt(
 const okOpen=o=>isO(o)&&(!o.date||isDay(o.date))&&['ev','hev','eq','ep','xq','xp'].every(k=>opt(o[k]));
 
 // ---- storage ----
-const LK='bs6v2';
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LK)||'null');if(d){if(okOpen(d.open))open={...open,...d.open};logs=(d.logs||[]).filter(okLog);chots=(d.chots||[]).filter(okChot);xes=(d.xe||[]).filter(okXe)}lastBak=+localStorage.getItem('bs6bak')||0}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({open,logs,chots,xe:xes}))}catch(e){setTimeout(()=>toast('Chưa lưu được trên máy','Trình duyệt không cho ghi dữ liệu.',1),50)}}
+const LK='bs6v2',MK='bs6v2du',EK='bs6v2loi';let locked=false;
+const readStore=raw=>{try{const d=JSON.parse(raw);return isO(d)&&!Array.isArray(d)&&okOpen(d.open)&&Array.isArray(d.logs)&&[d.chots,d.xe].every(a=>a==null||Array.isArray(a))?d:null}catch(e){return null}};
+const keepBad=raw=>{try{localStorage.setItem(EK,raw)}catch(e){}};
+function loadLocal(){let raw=null,du=null;try{raw=localStorage.getItem(LK);du=localStorage.getItem(MK);lastBak=+localStorage.getItem('bs6bak')||0}catch(e){return}
+  const d=raw==null?null:readStore(raw);
+  if(!d){if(raw!=null||du!=null){if(raw!=null)keepBad(raw);locked=true;rescue(du)}return}
+  if(locked){locked=false;rescue()}
+  open={...open,...d.open};logs=d.logs.filter(okLog);chots=(d.chots||[]).filter(okChot);xes=(d.xe||[]).filter(okXe);
+  if(logs.length!==d.logs.length||chots.length!==(d.chots||[]).length||xes.length!==(d.xe||[]).length)keepBad(raw);
+  if(du!==raw)try{localStorage.setItem(MK,raw)}catch(e){}}
+function saveLocal(){if(locked)throw new Error('locked');const raw=JSON.stringify({open,logs,chots,xe:xes});try{localStorage.setItem(LK,raw)}catch(e){setTimeout(()=>toast('Chưa lưu được trên máy','Trình duyệt không cho ghi dữ liệu.',1),50);return}try{localStorage.setItem(MK,raw)}catch(e){}}
+function rescue(du){let box=$('rescue');if(!locked){if(box)box.remove();return}if(box)return;
+  const d=du==null?null:readStore(du);
+  box=document.createElement('div');box.id='rescue';box.setAttribute('role','alertdialog');box.style.cssText='position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,24,.92)';
+  box.innerHTML='<div class="hero" style="width:100%;max-width:360px;text-align:center"><div style="font-size:19px;font-weight:700">Không đọc được dữ liệu trên máy</div><div class="sub" style="margin-top:8px">Phần mềm đã khóa ghi để không đè lên dữ liệu cũ.</div>'+
+    (d?'<button type="button" class="btn b-sky" id="rsDu" style="width:100%;min-height:52px;margin-top:14px">Lấy lại bản dự phòng<br>('+d.logs.length+' lần nạp, '+(d.chots||[]).length+' tháng ODO)</button>':'')+
+    '<label class="btn '+(d?'b-ghost':'b-sky')+'" style="width:100%;min-height:52px;margin-top:10px;cursor:pointer">Khôi phục từ tệp sao lưu<input type="file" id="rsF" accept=".json" hidden></label><button type="button" class="btn b-ghost" id="rsNew" style="width:100%;min-height:52px;margin-top:10px">Bắt đầu lại từ trống</button><div class="msg" id="rsMsg" role="status"></div></div>';
+  document.body.appendChild(box);
+  const use=raw=>{try{localStorage.setItem(LK,raw);localStorage.setItem(MK,raw)}catch(e){$('rsMsg').textContent='Máy không cho ghi dữ liệu.';return}location.reload()};
+  if(d)$('rsDu').onclick=()=>use(du);
+  $('rsF').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=readStore(await f.text());e.target.value='';
+    if(!t||!t.logs.every(o=>okId(o)&&okLog(o))||!(t.chots||[]).every(o=>okId(o)&&okChot(o))||!(t.xe||[]).every(o=>okId(o)&&okXe(o))){$('rsMsg').style.color='var(--pk2)';$('rsMsg').textContent='Tệp sao lưu không hợp lệ.';return}
+    use(JSON.stringify({open:t.open,logs:t.logs,chots:t.chots||[],xe:t.xe||[]}))};
+  let sure=false;$('rsNew').onclick=()=>{if(!sure){sure=true;$('rsNew').textContent='Chắc chắn? Bấm lần nữa để bắt đầu trống';return}use(JSON.stringify({open:{},logs:[],chots:[],xe:[]}))}}
 async function put(col,o){if(db)return db.doc(col+'/'+o.id).set(o);const a=col==='logs'?logs:col==='xe'?xes:chots;const i=a.findIndex(x=>x.id===o.id);if(i>=0)a[i]=o;else a.push(o);saveLocal();renderAll()}
 async function del(col,id){if(db)return db.doc(col+'/'+id).delete();if(col==='logs')logs=logs.filter(x=>x.id!==id);else if(col==='xe')xes=xes.filter(x=>x.id!==id);else chots=chots.filter(x=>x.id!==id);saveLocal();renderAll()}
 async function putOpen(){if(db)return db.doc('cfg/opening').set(open);saveLocal();renderAll()}
@@ -471,7 +494,7 @@ function confirmBtn(b,go){if(document.getElementById('ask'))return;const d=docum
 const SLOW=6000,SLOWT='Chưa xác nhận được',SLOWM='Mạng chậm hoặc mất. Có mạng thì bấm Lưu lại, không bị ghi trùng.';
 function wait(p,late){return new Promise((res,rej)=>{let slow=false;const t=setTimeout(()=>{slow=true;rej({slow:true})},SLOW);p.then(v=>{clearTimeout(t);if(slow){if(late)late()}else res(v)},e=>{clearTimeout(t);if(slow)toast('Chưa lưu được','Kiểm tra kết nối rồi thử lại.',1);else rej(e)})})}
 // ngưỡng hỏi lại: chỉ cảnh báo, không chặn
-const MAXE=18; // kWh: một lần sạc (và điện đầu kỳ) không quá mức này
+const MAXE=18,HARDE=40; // kWh: trên MAXE thì hỏi lại, trên HARDE mới chặn
 const LIM={e:{q:MAXE,lo:1000,hi:10000,free:1,u:'kWh',n:'điện'},x:{q:60,lo:10000,hi:40000,free:0,u:'lít',n:'xăng'},km:4000};
 function odd(k,q,p){const L=LIM[k],w=[];if(q>L.q)w.push(fmt(q,2)+' '+L.u+' một lần là nhiều (trên '+L.q+')');if(q>0&&!(p===0&&L.free)&&(p<L.lo||p>L.hi))w.push('đơn giá '+L.n+' '+fmt(p)+' đ lạ (thường '+fmt(L.lo)+' – '+fmt(L.hi)+')');return w}
 
@@ -480,6 +503,8 @@ const openM=()=>open.date?open.date.slice(0,7):'';
 const prevMon=m=>{const d=new Date(+m.slice(0,4),+m.slice(5)-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const nextMon=m=>{const d=new Date(+m.slice(0,4),+m.slice(5),1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const chotOf=m=>chots.find(c=>c.month===m);
+// ODO lưu trước ngày cuối của tháng đó là số tạm, sang tháng sau phải hỏi lại
+const isTemp=c=>!!c&&c.at>0&&c.at<new Date(+c.month.slice(0,4),+c.month.slice(5),0).getTime();
 function prevChot(m){const o=openM();return chots.filter(c=>c.month<m&&(!o||c.month>=o)).sort((a,b)=>b.month.localeCompare(a.month))[0]}
 function calcR({withOpen,from,to,eE,eX,sE=0,sX=0}){const P=live().filter(o=>{const m=o.date.slice(0,7);return(!from||m>from)&&(!to||m<=to)});
   const sum=(k,f)=>P.filter(o=>o.kind===k).reduce((s,o)=>s+(o[f]||0),0);
@@ -525,7 +550,7 @@ function renderHome(){renderLife();const pl=$('h1a');pl.textContent=open.car||'+
   const C=chots.slice().sort((a,b)=>b.month.localeCompare(a.month));const l=C[0];
   if(!l){$('hero').innerHTML='<div class="sub" style="margin:0">Chưa có số liệu theo tháng</div><div style="font-size:20px;font-weight:600;margin-top:6px">'+(open.date?'Cuối tháng, nhập ODO EV và HEV để xem chi phí mỗi km.':'Bắt đầu bằng số đầu kỳ khi nhận xe.')+'</div><button class="btn b-sky" style="margin-top:14px" data-go="'+(open.date?'theo-thang':'he-thong')+'">'+(open.date?'Nhập ODO cuối tháng':'Nhập số đầu kỳ')+'</button>';}
   else{const {r,note}=monthResult(l);
-    $('hero').innerHTML='<div class="row" style="align-items:center"><div style="min-width:0"><div class="sub lbl" style="margin:0;white-space:nowrap">Bình quân '+monS(l.month)+'</div>'+(note?'<div class="sub" style="margin:2px 0 0;font-size:13px">'+esc(note)+'</div>':'')+'<div style="display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#0A2540;background:#9FF0C0;border-radius:99px;padding:3px 10px">Đã chốt ODO</div></div><div style="display:flex;align-items:baseline;gap:6px;flex:none"><div class="big" style="font-size:48px">'+fmt(r.dA)+'</div><div class="unit" style="font-size:14px">đ/km</div></div></div><div class="g2" style="margin-top:14px">'+tile('e',r.dE,r.cE,r.kmE)+tile('x',r.dX,r.cX,r.kmX)+'</div>'}
+    $('hero').innerHTML='<div class="row" style="align-items:center"><div style="min-width:0"><div class="sub lbl" style="margin:0;white-space:nowrap">Bình quân '+monS(l.month)+'</div>'+(note?'<div class="sub" style="margin:2px 0 0;font-size:13px">'+esc(note)+'</div>':'')+'<div style="display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#0A2540;background:'+(isTemp(l)?'#FFC94A':'#9FF0C0')+';border-radius:99px;padding:3px 10px">'+(isTemp(l)?'ODO tạm':'Đã chốt ODO')+'</div></div><div style="display:flex;align-items:baseline;gap:6px;flex:none"><div class="big" style="font-size:48px">'+fmt(r.dA)+'</div><div class="unit" style="font-size:14px">đ/km</div></div></div><div class="g2" style="margin-top:14px">'+tile('e',r.dE,r.cE,r.kmE)+tile('x',r.dX,r.cX,r.kmX)+'</div>'}
   const cnt=(from,to)=>{const P=live().filter(o=>{const m=o.date.slice(0,7);return(!from||m>from)&&m<=to&&(!openM()||m>=openM())});return{ne:P.filter(o=>o.kind==='e').length,nx:P.filter(o=>o.kind==='x').length}};
   const B=C.slice(0,4).reverse().map(c=>{let bE,bX,from='';if(c.month===openM()){bE=open.ev;bX=open.hev}else{const p=prevChot(c.month);bE=p?p.ev:open.ev;bX=p?p.hev:open.hev;from=p?p.month:''}
     const mr=monthResult(c).r;return{lbl:c.month.slice(5)+'/'+c.month.slice(2,4),v:mr.dA,cost:mr.cE+mr.cX,e:Math.max(0,mr.kmE),x:Math.max(0,mr.kmX),...cnt(from,c.month)}});
@@ -558,9 +583,10 @@ function setKind(k){kind=k;const on=(b,c)=>{b.style.background=c;b.style.color=c
   if(!PL[k].includes(place))place=PL[k][0];renderPlaces();if(!editId){$('iPrice').value=money(lastPrice(k));autoNote()}calc()}
 function renderPlaces(){$('places').innerHTML=PL[kind].map(p=>'<button type="button" class="chip soft" aria-pressed="'+(p===place)+'" data-pl="'+esc(p)+'">'+esc(p)+'</button>').join('')}
 $('places').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;place=b.dataset.pl;renderPlaces();if(!editId)autoNote()};
-function autoNote(){const p=place.toLowerCase(),d=getD('iDate');$('iNote').value=(kind==='e'?'Sạc điện ':'Đổ xăng ')+(p==='khác'?'':(p.startsWith('tại')?p:'tại '+p))}
+let noteOwn=false;$('iNote').addEventListener('input',()=>{noteOwn=!!$('iNote').value.trim()});
+function autoNote(){if(noteOwn)return;const p=place.toLowerCase(),d=getD('iDate');$('iNote').value=(kind==='e'?'Sạc điện ':'Đổ xăng ')+(p==='khác'?'':(p.startsWith('tại')?p:'tại '+p))}
 function calc(){$('iTot').textContent=fmt((numQ($('iQty').value)||0)*((num($('iPrice').value)||0)||0))}
-function resetForm(k){editId=null;$('form').reset();setD('iDate',today());$('bSave').textContent='Lưu ghi nhận';$('bCancel').hidden=true;$('h1b').textContent='Ghi nhận mới';setKind(k||kind)}
+function resetForm(k){editId=null;noteOwn=false;$('form').reset();setD('iDate',today());$('bSave').textContent='Lưu ghi nhận';$('bCancel').hidden=true;$('h1b').textContent='Ghi nhận mới';setKind(k||kind)}
 $('tE').onclick=()=>setKind('e');$('tX').onclick=()=>setKind('x');
 $('iQty').oninput=calc;document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const d=new Date();d.setDate(d.getDate()-+b.dataset.day);setD('iDate',iso(d));if(!editId)autoNote()});
 document.querySelectorAll('.dt').forEach(el=>{el.addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;let v=el.value.replace(/[^0-9]/g,'').slice(0,8);if(v.length>=5)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>=3)v=v.slice(0,2)+'/'+v.slice(2);el.value=v;const g=getD(el.id),p=document.querySelector('[data-pick-for="'+el.id+'"]');if(p&&g)p.value=g;if(el.id==='iDate'&&!editId&&g)autoNote()})});
@@ -574,7 +600,7 @@ $('form').onsubmit=async e=>{e.preventDefault();
   const d=getD('iDate'),stop=m=>{toast('Chưa lưu',m,1);flash($('msg'),m,1)};
   if(open.date&&d<open.date)return stop('Ngày trước ngày nhận xe '+dmy(open.date)+'.');
   if(+d.slice(0,4)>new Date().getFullYear()+1)return stop('Năm '+d.slice(0,4)+' không hợp lý, kiểm tra lại.');
-  if(kind==='e'&&qty>MAXE)return stop('Một lần sạc không quá '+MAXE+' kWh. Kiểm tra lại số kWh.');
+  if(kind==='e'&&qty>HARDE)return stop('Một lần sạc không quá '+HARDE+' kWh. Kiểm tra lại số kWh.');
   const sig=formSig(),warn=odd(kind,qty,price);
   if(d>today())warn.unshift('ngày '+dmy(d)+' ở tương lai');
   if(!editId&&live().some(o=>o.kind===kind&&o.date===d&&o.qty===qty&&o.price===price&&!(pend&&pend.sig===sig&&pend.id===o.id)))warn.unshift('đã có một lần '+(kind==='e'?'sạc':'đổ')+' y hệt ngày '+dmy(d));
@@ -714,7 +740,7 @@ function renderMonths(){const o=openM(),cur=today().slice(0,7);let list=[];
   $('months').innerHTML=list.map(m=>{const c=chotOf(m);
     if(!c){if(m===cur)return'';return'<div style="border:1.5px dashed #FF7FA3;border-radius:18px;padding:12px 16px" class="row"><div><div style="font-weight:600">'+monS(m)+'</div><div style="font-size:13px;color:#FF9BB8">Chưa nhập ODO cuối tháng</div></div><button class="btn b-ghost" style="border-color:#FF7FA3;font-size:14px" data-pick="'+m+'">Nhập ngay</button></div>'}
     const {r,note}=monthResult(c);const hi=lastChot&&lastChot.month===m;
-    return'<div class="card" style="padding:12px 16px;'+(hi?'border-color:#E6C98A;box-shadow:0 0 0 1px #E6C98A':'')+'"><div class="row" style="align-items:baseline"><div style="font-weight:600">'+monS(m)+(note?'<span style="font-size:13px;font-weight:400;color:var(--mute)"> · '+esc(note)+'</span>':'')+'</div><button class="lnk" style="min-height:44px;font-size:13px;color:var(--mute)" data-pick="'+m+'">ODO '+fmt(c.ev)+' / '+fmt(c.hev)+'</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px"><div><div class="e" style="font-size:13px">Điện</div><div style="font-size:20px;font-weight:500">'+fmt(r.dE)+'</div></div><div><div class="x" style="font-size:13px">Xăng</div><div style="font-size:20px;font-weight:500">'+fmt(r.dX)+'</div></div><div style="text-align:right"><div style="font-size:13px;color:var(--mute)">Bình quân</div><div style="font-size:20px;font-weight:700">'+fmt(r.dA)+'</div></div></div><div style="font-size:13px;color:var(--mute);margin-top:4px">'+fmt(r.kmE)+' km EV · '+fmt(r.kmX)+' km HEV · '+fmt(r.cE+r.cX)+' đ</div></div>'}).join('')||'<div class="sub">'+(o?'Chưa có tháng nào.':'Nhập số đầu kỳ trước để bắt đầu.')+'</div>'}
+    return'<div class="card" style="padding:12px 16px;'+(hi?'border-color:#E6C98A;box-shadow:0 0 0 1px #E6C98A':'')+'"><div class="row" style="align-items:baseline"><div style="font-weight:600">'+monS(m)+(isTemp(c)?'<span style="font-size:13px;font-weight:600;color:#FFC94A"> · số tạm</span>':'')+(note?'<span style="font-size:13px;font-weight:400;color:var(--mute)"> · '+esc(note)+'</span>':'')+'</div><button class="lnk" style="min-height:44px;font-size:13px;color:var(--mute)" data-pick="'+m+'">ODO '+fmt(c.ev)+' / '+fmt(c.hev)+'</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px"><div><div class="e" style="font-size:13px">Điện</div><div style="font-size:20px;font-weight:500">'+fmt(r.dE)+'</div></div><div><div class="x" style="font-size:13px">Xăng</div><div style="font-size:20px;font-weight:500">'+fmt(r.dX)+'</div></div><div style="text-align:right"><div style="font-size:13px;color:var(--mute)">Bình quân</div><div style="font-size:20px;font-weight:700">'+fmt(r.dA)+'</div></div></div><div style="font-size:13px;color:var(--mute);margin-top:4px">'+fmt(r.kmE)+' km EV · '+fmt(r.kmX)+' km HEV · '+fmt(r.cE+r.cX)+' đ</div></div>'}).join('')||'<div class="sub">'+(o?'Chưa có tháng nào.':'Nhập số đầu kỳ trước để bắt đầu.')+'</div>'}
 $('months').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;openChot(b.dataset.pick)};
 
 // ---- đầu kỳ ----
@@ -742,7 +768,7 @@ $('bOpen').onclick=async()=>{const stop=m=>{toast('Chưa lưu số đầu kỳ',
   const nl=live().filter(o=>o.date<nd).length,nc=chots.filter(c=>c.month<nd.slice(0,7)).length;
   if(nl||nc)return stop('Đang có '+nl+' lần nạp, '+nc+' tháng ODO trước ngày này. Sửa hoặc xóa chúng trước.');
   if(chots.some(c=>c.ev<v.ev||c.hev<v.hev))return stop('ODO đầu kỳ lớn hơn số đã chốt cuối tháng, kiểm tra lại.');
-  if(v.eq>MAXE)return stop('Điện đầu kỳ không quá '+MAXE+' kWh. Kiểm tra lại.');
+  if(v.eq>HARDE)return stop('Điện đầu kỳ không quá '+HARDE+' kWh. Kiểm tra lại.');
   const warn=odd('e',v.eq,v.ep).concat(odd('x',v.xq,v.xp));
   if(open.date){const ch=[['date','ngày nhận xe'],['ev','ODO EV'],['hev','ODO HEV'],['eq','kWh'],['ep','giá điện'],['xq','lít xăng'],['xp','giá xăng']].filter(([k])=>v[k]!==(k==='date'?open[k]:+open[k]||0)).map(([k,t])=>t+' '+(k==='date'?dmy(open[k])+' → '+dmy(v[k]):fmt(+open[k]||0,2)+' → '+fmt(v[k],2)));
     if(ch.length)warn.unshift('đang sửa số đầu kỳ đã lưu ('+ch.join(', ')+'), mọi kết quả sẽ tính lại')}
@@ -817,14 +843,21 @@ function renderBak(){const at=[...logs,...chots,...xes].map(o=>o.at).filter(Bool
 
 // ---- chốt ODO tháng trước khi sang tháng mới ----
 let gateM='',seenO=false,seenC=false;
-function dueMonth(){if(!open.date)return'';const m=prevMon(today().slice(0,7));return m>=openM()&&!chotOf(m)?m:''}
+function dueMonth(){if(!open.date)return'';const m=prevMon(today().slice(0,7)),c=chotOf(m);return m>=openM()&&(!c||isTemp(c))?m:''}
+const LATER='bs6later';let laterMem='';
+const laterKey=m=>m+'|'+today();
+function isLater(m){let v=laterMem;try{v=localStorage.getItem(LATER)||v}catch(e){}return v===laterKey(m)}
+function dueBanner(){const m=dueMonth(),a=$('odoAlert');a.hidden=!m||!isLater(m);
+  a.innerHTML=a.hidden?'':'<button type="button" id="bDue" class="card" style="width:100%;margin-top:10px;padding:10px 16px;text-align:left;min-height:52px;border-color:#FFA552"><b style="color:#FFA552">Chưa chốt ODO tháng '+monS(m)+'</b><div class="sub" style="font-size:13px;margin:0">Chạm để nhập số cuối tháng.</div></button>';
+  if(!a.hidden)$('bDue').onclick=()=>{laterMem='';try{localStorage.removeItem(LATER)}catch(e){}gateCheck();dueBanner()}}
 function gateSet(on){$('gate').hidden=!on;document.body.style.overflow=on?'hidden':'';document.querySelectorAll('.app,nav.tabs,#fab,#undo').forEach(e=>e.inert=on)}
 function gateClose(){gateM='';gateSet(false)}
-function gateCheck(){const m=dueMonth();if(!m){if(gateM)gateClose();return}if(gateM===m)return;gateM=m;
+function gateCheck(){const m=dueMonth();if(!m||isLater(m)){if(gateM)gateClose();return}if(gateM===m)return;gateM=m;
   const p=prevChot(m);$('gForm').reset();$('gSkip').hidden=true;$('gMsg').textContent='';$('gT').textContent='ODO cuối tháng '+monS(m);
-  $('gLast').textContent=(p?'Số đã ghi tháng '+monS(p.month):'Số lúc nhận xe')+': EV '+fmt(p?p.ev:open.ev)+' km · HEV '+fmt(p?p.hev:open.hev)+' km';gateSet(true)}
+  const t=chotOf(m);$('gLast').textContent=(p?'Số đã ghi tháng '+monS(p.month):'Số lúc nhận xe')+': EV '+fmt(p?p.ev:open.ev)+' km · HEV '+fmt(p?p.hev:open.hev)+' km'+(t?'. Số tạm nhập ngày '+dmy(iso(new Date(t.at)))+': EV '+fmt(t.ev)+' km · HEV '+fmt(t.hev)+' km':'');gateSet(true)}
 function gateSkip(t){const b=$('gSkip');b.textContent=t;b.hidden=false}
 $('gSkip').onclick=gateClose;
+$('gLater').onclick=()=>{laterMem=laterKey(gateM);try{localStorage.setItem(LATER,laterMem)}catch(e){}gateClose();dueBanner()};
 $('gForm').onsubmit=async e=>{e.preventDefault();const m=gateM,ev=odoNum($('gEV').value),hev=odoNum($('gHEV').value),stop=t=>{$('gMsg').style.color='var(--pk2)';$('gMsg').textContent=t};
   if(ev==null||hev==null)return stop('Nhập đủ ODO EV và ODO HEV.');
   if(Number.isNaN(ev)||Number.isNaN(hev))return stop(ODOSAI);
@@ -848,8 +881,8 @@ const xeSorted=()=>xes.filter(o=>o.date&&o.type).sort((a,b)=>b.date.localeCompar
 const kmNow=()=>Math.max(0,(open.ev||0)+(open.hev||0),...chots.map(c=>c.ev+c.hev),...xes.map(o=>o.odo||0));
 const dayNo=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8))/864e5;
 function dueList(){const seen=new Set(),out=[],km0=kmNow();
-  for(const o of xeSorted()){if(XE_ONE.has(o.type)){if(seen.has(o.type))continue;seen.add(o.type)}
-    if(!o.nextDate&&o.nextOdo==null)continue;
+  for(const o of xeSorted()){const has=o.nextDate||o.nextOdo!=null;if(XE_ONE.has(o.type)){if(seen.has(o.type))continue;if(has||o.done)seen.add(o.type)}
+    if(!has||o.done)continue;
     const d=o.nextDate?dayNo(o.nextDate)-dayNo(today()):null,k=o.nextOdo!=null?o.nextOdo-km0:null,t=[];
     if(d!=null)t.push(d<0?'quá hạn '+fmt(-d)+' ngày':d===0?'đến hạn hôm nay':'còn '+fmt(d)+' ngày');
     if(k!=null)t.push(k<0?'quá '+fmt(-k)+' km':k===0?'đã đến số km hẹn':'còn '+fmt(k)+' km');
@@ -858,7 +891,7 @@ function dueList(){const seen=new Set(),out=[],km0=kmNow();
   return out.sort((a,b)=>b.lv-a.lv||(a.d??1e9)-(b.d??1e9))}
 const LVC=['var(--gold)','#FFA552','var(--pk2)'];
 function renderXe(){const D=dueList();
-  $('vDue').innerHTML=D.length?D.map(x=>'<div class="card" style="padding:12px 16px;border-color:'+LVC[x.lv]+'"><div class="row"><b>'+esc(x.o.type)+'</b><span style="font-size:14px;font-weight:700;text-align:right;color:'+(x.lv?LVC[x.lv]:'var(--ok)')+'">'+x.text+'</span></div><div class="sub" style="font-size:13px">Hẹn '+x.when+(x.o.note?' · '+esc(x.o.note):'')+'</div></div>').join(''):'<div class="card sub" style="margin:0;padding:14px 16px">Chưa có lịch hẹn. Khi ghi việc, nhập "Hẹn lần sau" để phần mềm nhắc.</div>';
+  $('vDue').innerHTML=D.length?D.map(x=>'<div class="card" style="padding:12px 16px;border-color:'+LVC[x.lv]+'"><div class="row"><b>'+esc(x.o.type)+'</b><span style="font-size:14px;font-weight:700;text-align:right;color:'+(x.lv?LVC[x.lv]:'var(--ok)')+'">'+x.text+'</span></div><div class="sub" style="font-size:13px">Hẹn '+x.when+(x.o.note?' · '+esc(x.o.note):'')+'</div><button type="button" class="mini" style="margin-top:10px" data-vdone="'+esc(x.o.id)+'">Đã làm xong</button></div>').join(''):'<div class="card sub" style="margin:0;padding:14px 16px">Chưa có lịch hẹn. Khi ghi việc, nhập "Hẹn lần sau" để phần mềm nhắc.</div>';
   const w=D.filter(x=>x.lv),a=$('xeAlert');a.hidden=!w.length;
   a.innerHTML=w.length?'<button type="button" data-go="xe" class="card" style="width:100%;margin-top:10px;padding:10px 16px;text-align:left;min-height:52px;border-color:'+LVC[w[0].lv]+'"><b style="color:'+LVC[w[0].lv]+'">'+esc(w[0].o.type)+': '+w[0].text+'</b>'+(w.length>1?'<div class="sub" style="font-size:13px;margin:0">Còn '+(w.length-1)+' việc khác cần chú ý</div>':'')+'</button>':'';
   const L=xeSorted();
@@ -893,10 +926,13 @@ $('vForm').onsubmit=async e=>{e.preventDefault();
   const done=()=>{if(vPend&&vPend.id===id)vPend=null;toast('Đã lưu '+o.type.toLowerCase(),dmy(o.date)+(o.cost!=null?' · '+fmt(o.cost)+' đ':''))};
   try{$('vSave').disabled=true;await wait(put('xe',o),()=>{if(vSig()===sig)vClose();done()});vClose();done()}
   catch(err){if(err&&err.slow){toast(SLOWT,SLOWM,1);flash($('vMsg'),SLOWT+'. Có mạng bấm Lưu lại.',1)}else stop('Không lưu được, kiểm tra kết nối rồi thử lại.')}finally{$('vSave').disabled=false}};
+$('vDue').onclick=async e=>{const b=e.target.closest('[data-vdone]');if(!b)return;const old=xes.find(x=>x.id===b.dataset.vdone);if(!old)return;
+  const ok=()=>offerUndo('Đã tắt nhắc '+old.type.toLowerCase(),'xe',{...old});
+  try{await wait(put('xe',{...old,done:true}),ok);ok()}catch(err){toast(err&&err.slow?SLOWT:'Chưa lưu được','Thử lại sau.',1)}};
 $('vList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ved){const o=xes.find(x=>x.id===b.dataset.ved);if(o)vOpen(o);return}
   if(b.dataset.vdel)confirmBtn(b,async()=>{const old=xes.find(x=>x.id===b.dataset.vdel),ok=()=>{if(vEdit===b.dataset.vdel)vClose();offerUndo('Đã xóa việc xe','xe',old&&{...old})};try{await wait(del('xe',b.dataset.vdel),ok);ok()}catch(err){toast(err&&err.slow?SLOWT:'Không xóa được','Kiểm tra kết nối rồi xem lại.',1)}})};
 
-function renderAll(){renderBak();renderXe();renderCost();renderHome();renderLog();renderMonths();if(!$('rRes').closest('section').hidden)renderRep();}
+function renderAll(){dueBanner();renderBak();renderXe();renderCost();renderHome();renderLog();renderMonths();if(!$('rRes').closest('section').hidden)renderRep();}
 
 // ---- start ----
 const setNavH=()=>document.documentElement.style.setProperty('--navh',document.querySelector('nav.tabs').offsetHeight+'px');
@@ -998,8 +1034,11 @@ function qParse(text){
   if(qty===null)return fail(rest.length?'Số đó giống tổng tiền. Anh nói số '+(kind==='e'?'kWh':'lít')+' và đơn giá.':'Chưa nghe được số '+(kind==='e'?'kWh':'lít')+'.');
   if(rest.length)return fail('Còn số '+rest.map(o=>fmt(val(o,true),2)).join(', ')+' chưa rõ là gì. Anh nói lại, ví dụ "giá 4000".');
   if(!(qty>0))return fail('Số lượng phải lớn hơn 0.');
+  const said=(' '+w.join(' ')+' ').replace(/ không phải (là )?(miễn phí|free)(?= )/g,' '),free=/ (miễn phí|free|không mất tiền|không tốn tiền|không tính tiền) /.test(said);
+  if(free){if(price)return fail('Vừa nói miễn phí vừa có giá. Anh nói lại.');price=0}
   let old=false;if(price===null){if(has('giá'))return fail('Chưa nghe được đơn giá.');price=+lastPrice(kind)||null;old=true;if(price===null)return fail('Chưa có giá lần trước. Anh nói thêm "giá …".')}
-  const place=kind==='e'?(has('cơ quan')?'Cơ quan':has('công cộng','trụ','trạm')?'Trụ công cộng':has('khác')?'Khác':'Tại nhà'):(has('khác')?'Khác':'Cây xăng');
+  let notHome=false;const ps=(' '+w.join(' ')+' ').replace(/ không phải (là )?(ở |tại )?(cơ quan|trụ công cộng|trạm công cộng|công cộng|trụ|trạm|nhà|cây xăng)(?= )/g,(m,a,b,x)=>{if(x==='nhà')notHome=true;return' '}),hp=(...a)=>a.some(x=>ps.includes(' '+x+' '));
+  const place=kind==='e'?(hp('cơ quan')?'Cơ quan':hp('công cộng','trụ','trạm')?'Trụ công cộng':hp('khác')||(notHome&&!hp('nhà'))?'Khác':'Tại nhà'):(hp('khác')?'Khác':'Cây xăng');
   return{kind,qty,price,date,place,old}}
 let qRes=null;
 function qShow(){const r=qParse($('qText').value),box=$('qOut');qRes=r.err===undefined?r:null;$('qSave').disabled=$('qEdit').disabled=!qRes;
@@ -1017,7 +1056,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 5.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 6.'}).catch(()=>{});
 </script>
 </body>
 </html>
