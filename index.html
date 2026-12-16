@@ -138,10 +138,9 @@ section[data-v=tong-quan]{padding-bottom:110px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,80px) + 8px);width:min(92vw,440px);z-index:8;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#F4F7FB;color:#0A2540;border-radius:16px;padding:8px 8px 8px 18px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #uB{min-height:44px;border:0;border-radius:12px;background:#0A2540;color:#fff;font-weight:800;padding:0 18px;flex:none}
-#bOpenChot{position:sticky;bottom:calc(var(--navh,80px) + 10px);display:block;width:100%;height:54px;margin-top:14px;border-radius:16px;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.45);z-index:3}
+#bOpenChot{display:flex;width:100%;height:54px;margin-top:14px;border-radius:16px;font-size:17px}
 #chotWrap{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;overflow:auto;background:rgba(4,12,24,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:calc(env(safe-area-inset-top) + 24px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 #chotWrap[hidden]{display:none}
-body:has(section[data-v="theo-thang"]:not([hidden])) #undo{bottom:calc(var(--navh,80px) + 76px)}
 #chotBox{width:100%;max-width:440px;margin:0 auto auto;padding:14px 16px}
 #chotBox .msg:empty{display:none}
 .cref{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:4px 8px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--bg);font-size:14px;font-variant-numeric:tabular-nums}
@@ -284,8 +283,8 @@ body:has(section[data-v="theo-thang"]:not([hidden])) #undo{bottom:calc(var(--nav
 <section data-v="theo-thang" hidden aria-labelledby="h1d">
   <h1 id="h1d">Theo tháng</h1>
   <div class="sub">Đơn vị: đồng/km</div>
-  <div id="months" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
   <button type="button" class="btn b-sky" id="bOpenChot">+ Nhập ODO cuối tháng</button>
+  <div id="months" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
   <div id="chotWrap" role="dialog" aria-modal="true" aria-labelledby="cT" hidden>
     <div class="hero" id="chotBox">
       <div class="row" style="align-items:center"><div id="cT" style="font-weight:700;font-size:18px">Nhập ODO cuối tháng</div><button type="button" class="navb" id="cClose" aria-label="Đóng">✕</button></div>
@@ -734,13 +733,11 @@ $('bChot').onclick=async()=>{const m=chotM(),ev=odoNum($('cEV').value),hev=odoNu
   armed='';
   const had=!!chotOf(m),ok=()=>{chotSync();closeChot();toast((had?'Đã cập nhật ':'Đã lưu thành công ')+'ODO '+monL(m).toLowerCase(),'EV '+fmt(ev)+' km · HEV '+fmt(hev)+' km');flash($('cMsg'),(had?'Đã cập nhật ':'Đã lưu ')+'ODO '+monL(m).toLowerCase()+'.')};
   try{$('bChot').disabled=true;await wait(put('odo',{id:'m-'+m,month:m,ev,hev,at:Date.now()}),ok);ok()}catch(e){if(e&&e.slow)toast(SLOWT,SLOWM,1);flash($('cMsg'),e&&e.slow?SLOWT+'. Có mạng bấm lưu lại.':'Không lưu được, thử lại.',1)}finally{$('bChot').disabled=false}};
-function renderMonths(){const o=openM(),cur=today().slice(0,7);let list=[];
-  if(o){for(let m=o;m<=cur;m=nextMon(m))list.push(m)}chots.forEach(c=>{if(!list.includes(c.month))list.push(c.month)});list.sort().reverse();
+function renderMonths(){const o=openM(),list=[...new Set(chots.map(c=>c.month))].sort().reverse();
   const lastChot=chots.slice().sort((a,b)=>b.month.localeCompare(a.month))[0];
   $('months').innerHTML=list.map(m=>{const c=chotOf(m);
-    if(!c){if(m===cur)return'';return'<div style="border:1.5px dashed #FF7FA3;border-radius:18px;padding:12px 16px" class="row"><div><div style="font-weight:600">'+monS(m)+'</div><div style="font-size:13px;color:#FF9BB8">Chưa nhập ODO cuối tháng</div></div><button class="btn b-ghost" style="border-color:#FF7FA3;font-size:14px" data-pick="'+m+'">Nhập ngay</button></div>'}
     const {r,note}=monthResult(c);const hi=lastChot&&lastChot.month===m;
-    return'<div class="card" style="padding:12px 16px;'+(hi?'border-color:#E6C98A;box-shadow:0 0 0 1px #E6C98A':'')+'"><div class="row" style="align-items:baseline"><div style="font-weight:600">'+monS(m)+(isTemp(c)?'<span style="font-size:13px;font-weight:600;color:#FFC94A"> · số tạm</span>':'')+(note?'<span style="font-size:13px;font-weight:400;color:var(--mute)"> · '+esc(note)+'</span>':'')+'</div><button class="lnk" style="min-height:44px;font-size:13px;color:var(--mute)" data-pick="'+m+'">ODO '+fmt(c.ev)+' / '+fmt(c.hev)+'</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px"><div><div class="e" style="font-size:13px">Điện</div><div style="font-size:20px;font-weight:500">'+fmt(r.dE)+'</div></div><div><div class="x" style="font-size:13px">Xăng</div><div style="font-size:20px;font-weight:500">'+fmt(r.dX)+'</div></div><div style="text-align:right"><div style="font-size:13px;color:var(--mute)">Bình quân</div><div style="font-size:20px;font-weight:700">'+fmt(r.dA)+'</div></div></div><div style="font-size:13px;color:var(--mute);margin-top:4px">'+fmt(r.kmE)+' km EV · '+fmt(r.kmX)+' km HEV · '+fmt(r.cE+r.cX)+' đ</div></div>'}).join('')||'<div class="sub">'+(o?'Chưa có tháng nào.':'Nhập số đầu kỳ trước để bắt đầu.')+'</div>'}
+    return'<div class="card" style="padding:12px 16px;'+(hi?'border-color:#E6C98A;box-shadow:0 0 0 1px #E6C98A':'')+'"><div class="row" style="align-items:baseline"><div style="font-weight:600">'+monS(m)+(isTemp(c)?'<span style="font-size:13px;font-weight:600;color:#FFC94A"> · số tạm</span>':'')+(note?'<span style="font-size:13px;font-weight:400;color:var(--mute)"> · '+esc(note)+'</span>':'')+'</div><button class="lnk" style="min-height:44px;font-size:13px;color:var(--mute)" data-pick="'+m+'">ODO '+fmt(c.ev)+' / '+fmt(c.hev)+'</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px"><div><div class="e" style="font-size:13px">Điện</div><div style="font-size:20px;font-weight:500">'+fmt(r.dE)+'</div></div><div><div class="x" style="font-size:13px">Xăng</div><div style="font-size:20px;font-weight:500">'+fmt(r.dX)+'</div></div><div style="text-align:right"><div style="font-size:13px;color:var(--mute)">Bình quân</div><div style="font-size:20px;font-weight:700">'+fmt(r.dA)+'</div></div></div><div style="font-size:13px;color:var(--mute);margin-top:4px">'+fmt(r.kmE)+' km EV · '+fmt(r.kmX)+' km HEV · '+fmt(r.cE+r.cX)+' đ</div></div>'}).join('')||'<div class="sub">'+(o?'Chưa có tháng nào nhập ODO.':'Nhập số đầu kỳ trước để bắt đầu.')+'</div>'}
 $('months').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;openChot(b.dataset.pick)};
 
 // ---- đầu kỳ ----
@@ -1056,7 +1053,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 6.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 7.'}).catch(()=>{});
 </script>
 </body>
 </html>
