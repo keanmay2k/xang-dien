@@ -162,6 +162,11 @@ section[data-v=tong-quan]{padding-bottom:110px}
 #gate .fld input{width:100%;min-width:0;height:52px;font-size:22px;font-weight:600;text-align:center}
 #pick[hidden]{display:none!important}
 #fab{position:fixed;left:auto;right:12px;top:auto;bottom:calc(var(--navh,80px) + 12px);transform:none;width:auto;max-width:none;display:block;padding:0;border:0;background:none}#bNew{width:60px;height:60px;padding:0;gap:0;font-size:0;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:none;grid-column:auto!important}#fab.drag #bNew{transform:scale(1.08);box-shadow:0 10px 26px rgba(0,0,0,.55)}#fab:not(.drag){transition:left .18s,top .18s}
+#tmpWrap{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;overflow:auto;background:rgba(4,12,24,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:calc(env(safe-area-inset-top) + 24px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+#tmpWrap[hidden]{display:none}
+#tmpBox{width:100%;max-width:440px;margin:0 auto auto;padding:14px 16px}
+#tmpBox .msg:empty{display:none}
+#tmpRes .tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -177,6 +182,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
   <div id="odoAlert" hidden></div>
   <div id="xeAlert" hidden></div>
   <div class="hero gold" style="margin-top:10px" id="hero"></div>
+  <button type="button" class="btn b-ghost" data-tmp style="width:100%;margin-top:10px">Nhập ODO hiện tại, xem tạm</button>
   <div class="card" style="margin-top:14px;padding:16px">
     <div class="row"><div style="font-weight:600">Km điện, xăng</div><button class="lnk" data-go="theo-thang" style="margin:-12px 0 -12px">Xem tất cả</button></div>
     <div style="display:flex;gap:14px;font-size:12px;color:var(--mute);margin:4px 0 2px"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--sky)"></span>EV (điện)</span><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--pink)"></span>HEV (xăng)</span></div>
@@ -284,6 +290,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
   <h1 id="h1d">Theo tháng</h1>
   <div class="sub">Đơn vị: đồng/km</div>
   <button type="button" class="btn b-sky" id="bOpenChot">+ Nhập ODO cuối tháng</button>
+  <button type="button" class="btn b-ghost" data-tmp style="width:100%;margin-top:8px">Nhập ODO hiện tại, xem tạm</button>
   <div id="months" style="display:flex;flex-direction:column;gap:10px;margin-top:14px"></div>
   <div id="chotWrap" role="dialog" aria-modal="true" aria-labelledby="cT" hidden>
     <div class="hero" id="chotBox">
@@ -338,7 +345,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 8</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 9</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -383,6 +390,18 @@ section[data-v=tong-quan]{padding-bottom:110px}
 </section>
 </div>
 
+<div id="tmpWrap" role="dialog" aria-modal="true" aria-labelledby="tmpT" hidden>
+  <div class="hero" id="tmpBox">
+    <div class="row" style="align-items:center"><div id="tmpT" style="font-weight:700;font-size:18px">ODO hiện tại</div><button type="button" class="navb" id="tmpClose" aria-label="Đóng">✕</button></div>
+    <div class="sub" style="font-size:13px;margin-top:2px">Chỉ để xem tạm, không lưu, không ảnh hưởng báo cáo.</div>
+    <div id="tmpRef"></div>
+    <div class="g2" style="margin-top:10px;gap:8px">
+      <label class="fld"><span class="e">ODO EV (km)</span><input id="tmpEV" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="fld"><span class="x">ODO HEV (km)</span><input id="tmpHEV" type="text" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <div id="tmpRes" aria-live="polite" style="margin-top:10px"></div>
+  </div>
+</div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gT" hidden><form id="gForm" novalidate class="in">
   <div class="gic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.4"/></svg></div>
   <h1 id="gT">ODO cuối tháng</h1>
@@ -518,7 +537,7 @@ function monthResult(c){const o=openM();
 
 // ---- routing ----
 const VIEWS=['tong-quan','nhap','nhat-ky','bao-cao','theo-thang','chi-phi','he-thong','xe'];
-function show(v){if(typeof closeChot==='function')closeChot();if(v==='dau-ky')v='he-thong';if(!VIEWS.includes(v))v='tong-quan';document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);
+function show(v){if(typeof closeChot==='function')closeChot();if(typeof closeTmp==='function')closeTmp();if(v==='dau-ky')v='he-thong';if(!VIEWS.includes(v))v='tong-quan';document.querySelectorAll('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);
   const tab={'chi-phi':'bao-cao','nhap':'tong-quan','nhat-ky':show.from||'tong-quan'}[v]||v;document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.go===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   if(v==='bao-cao')renderRep();
   if(v==='nhat-ky'){const f=show.from||'tong-quan';$('logBack').dataset.go=f;$('logBackT').textContent=f==='chi-phi'?'Chi phí':'Tổng quan'}
@@ -739,6 +758,33 @@ function renderMonths(){const o=openM(),list=[...new Set(chots.map(c=>c.month))]
     const {r,note}=monthResult(c);const hi=lastChot&&lastChot.month===m;
     return'<div class="card" style="padding:12px 16px;'+(hi?'border-color:#E6C98A;box-shadow:0 0 0 1px #E6C98A':'')+'"><div class="row" style="align-items:baseline"><div style="font-weight:600">'+monS(m)+(isTemp(c)?'<span style="font-size:13px;font-weight:600;color:#FFC94A"> · số tạm</span>':'')+(note?'<span style="font-size:13px;font-weight:400;color:var(--mute)"> · '+esc(note)+'</span>':'')+'</div><button class="lnk" style="min-height:44px;font-size:13px;color:var(--mute)" data-pick="'+m+'">ODO '+fmt(c.ev)+' / '+fmt(c.hev)+'</button></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px"><div><div class="e" style="font-size:13px">Điện</div><div style="font-size:20px;font-weight:500">'+fmt(r.dE)+'</div></div><div><div class="x" style="font-size:13px">Xăng</div><div style="font-size:20px;font-weight:500">'+fmt(r.dX)+'</div></div><div style="text-align:right"><div style="font-size:13px;color:var(--mute)">Bình quân</div><div style="font-size:20px;font-weight:700">'+fmt(r.dA)+'</div></div></div><div style="font-size:13px;color:var(--mute);margin-top:4px">'+fmt(r.kmE)+' km EV · '+fmt(r.kmX)+' km HEV · '+fmt(r.cE+r.cX)+' đ</div></div>'}).join('')||'<div class="sub">'+(o?'Chưa có tháng nào nhập ODO.':'Nhập số đầu kỳ trước để bắt đầu.')+'</div>'}
 $('months').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;openChot(b.dataset.pick)};
+
+// ---- ODO hiện tại: xem tạm từ đầu tháng đến nay (không lưu) ----
+function tmpCalc(ev,hev){const cur=today().slice(0,7),o=openM();
+  if(!open.date)return{err:'Chưa nhập số đầu kỳ.'};
+  if(cur<o)return{err:'Ngày nhận xe '+dmy(open.date)+' chưa tới.'};
+  const p=prevChot(cur),withOpen=!p,b=p?{ev:p.ev,hev:p.hev}:{ev:open.ev,hev:open.hev};
+  if(ev<b.ev||hev<b.hev)return{err:'Nhỏ hơn số đã ghi '+(p?'tháng '+monS(p.month):'lúc nhận xe')+' (EV '+fmt(b.ev)+', HEV '+fmt(b.hev)+'). Kiểm tra lại.'};
+  const P=live().filter(x=>{const m=x.date.slice(0,7);return x.date<=today()&&m>=o&&(!p||m>p.month)});
+  const sum=(k,f)=>P.filter(x=>x.kind===k).reduce((s,x)=>s+(x[f]||0),0),cnt=k=>P.filter(x=>x.kind===k).length;
+  const kmE=withOpen?ev:ev-p.ev,kmX=withOpen?hev:hev-p.hev;
+  const cE=(withOpen?open.eq*open.ep:0)+sum('e','total'),cX=(withOpen?open.xq*open.xp:0)+sum('x','total');
+  return{b,p,withOpen,kmE,kmX,cE,cX,nE:cnt('e'),nX:cnt('x'),dE:kmE>0?cE/kmE:NaN,dX:kmX>0?cX/kmX:NaN,dA:kmE+kmX>0?(cE+cX)/(kmE+kmX):NaN,
+    from:p?(p.month!==prevMon(cur)?'gộp từ sau '+monS(p.month):'01/'+cur.slice(5)+'/'+cur.slice(0,4)):(cur===o?'ngày nhận xe '+dmy(open.date)+' (gồm số đầu kỳ)':'đầu kỳ (gồm số đầu kỳ)'),big:kmE+kmX>LIM.km*Math.max(1,(+cur.slice(0,4)-+(p?p.month:o).slice(0,4))*12+(+cur.slice(5)-+(p?p.month:o).slice(5)))}}
+function tmpRender(){const ev=odoNum($('tmpEV').value),hev=odoNum($('tmpHEV').value),el=$('tmpRes');
+  if(ev==null||hev==null){el.innerHTML='<div class="sub" style="margin:0">Nhập đủ ODO EV và ODO HEV trên đồng hồ xe.</div>';return}
+  if(Number.isNaN(ev)||Number.isNaN(hev)){el.innerHTML='<div style="color:var(--pk2);font-size:14px">'+esc(ODOSAI)+'</div>';return}
+  const r=tmpCalc(ev,hev);if(r.err){el.innerHTML='<div style="color:var(--pk2);font-size:14px">'+esc(r.err)+'</div>';return}
+  const tl=(k,d,km,c,n)=>'<div class="tile"><div class="h '+k+'">'+(k==='e'?BOLT('#8FD3FF')+'Điện':PUMP('#FF7FA3')+'Xăng')+'</div><div class="v">'+fmt(d)+' <small>đ/km</small></div><div class="d">'+fmt(km)+' km · '+fmt(c)+' đ<br>'+n+' lần '+(k==='e'?'sạc':'đổ')+'</div></div>';
+  el.innerHTML='<div class="sub lbl" style="margin:0;font-size:13px">Từ '+esc(r.from)+' đến '+dmy(today())+'</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><div class="big" style="font-size:44px">'+fmt(r.dA)+'</div><div class="unit">đ/km</div></div><div style="font-size:14px;color:var(--mute)">Tổng '+fmt(r.cE+r.cX)+' đ · '+fmt(r.kmE+r.kmX)+' km</div><div class="tl">'+tl('e',r.dE,r.kmE,r.cE,r.nE)+tl('x',r.dX,r.kmX,r.cX,r.nX)+'</div>'+(r.big?'<div style="color:var(--pk2);font-size:13px;margin-top:8px">Kiểm tra lại ODO: tăng '+fmt(r.kmE+r.kmX)+' km là rất nhiều.</div>':'')+(r.kmE+r.kmX===0?'<div class="sub" style="font-size:13px;margin-top:8px">Chưa đi thêm km nào so với mốc trước.</div>':'')+'<div class="sub" style="font-size:12.5px;margin-top:8px">Số tạm để tham khảo, chưa lưu. Chốt tháng thì nhập ở "Nhập ODO cuối tháng".</div>'}
+function tmpOpen(){if(!open.date){toast('Chưa xem được','Nhập số đầu kỳ ở mục Hệ thống trước.',1);return}
+  const cur=today().slice(0,7),p=prevChot(cur),h='<span style="color:var(--mute)">';
+  $('tmpT').textContent='ODO hiện tại '+dmy(today());
+  $('tmpRef').innerHTML='<div class="cref">'+h+'Mốc để đối chiếu</span><span class="e">EV</span><span class="x">HEV</span><div>'+(p?'Tháng '+monS(p.month):'Lúc nhận xe')+'</div><b>'+fmt(p?p.ev:open.ev)+'</b><b>'+fmt(p?p.hev:open.hev)+'</b></div>';
+  $('tmpEV').value='';$('tmpHEV').value='';tmpRender();$('tmpWrap').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('tmpEV').focus(),50)}
+function closeTmp(){if($('tmpWrap').hidden)return;$('tmpWrap').hidden=true;document.body.style.overflow=''}
+document.querySelectorAll('[data-tmp]').forEach(b=>b.onclick=tmpOpen);$('tmpClose').onclick=closeTmp;$('tmpEV').oninput=$('tmpHEV').oninput=tmpRender;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTmp()});
 
 // ---- đầu kỳ ----
 const dirty=new Set(),OF=['oDate','oEV','oHEV','oEq','oEp','oXq','oXp'];
