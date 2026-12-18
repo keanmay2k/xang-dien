@@ -1,5 +1,5 @@
-const P='xangdien-',V=P+'ban9a1';
+const P='xangdien-',V=P+'ban10a1';
 const A=['./', 'fonts/hanken-grotesk-latin-ext-wght-normal.woff2', 'fonts/hanken-grotesk-latin-wght-normal.woff2', 'fonts/hanken-grotesk-vietnamese-wght-normal.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'index.html', 'manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(P)&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith((async()=>{const c=await caches.open(V);try{const r=await Promise.race([fetch(e.request,{cache:'no-cache'}),new Promise((_,j)=>setTimeout(j,4000))]);if(r&&r.ok&&new URL(e.request.url).origin===location.origin)c.put(e.request,r.clone());return r}catch(_){const m=await c.match(e.request,{ignoreSearch:true});return m||fetch(e.request)}})())});
