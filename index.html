@@ -345,7 +345,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 10</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 11</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -384,6 +384,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
     <button type="button" class="lrow" id="bCsv" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--ink)">Sao chép dữ liệu (dán vào Excel)<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9C3DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <button type="button" class="lrow" id="bBak" hidden style="width:100%;background:none;border:0;border-bottom:1px solid var(--line2);color:var(--ink)">Sao lưu ra tệp<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9C3DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <label class="lrow" id="lRes" hidden style="cursor:pointer">Khôi phục từ tệp<input type="file" id="iRes" accept=".json" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A9C3DD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></label>
+    <button type="button" class="lrow" id="bWipe" hidden style="width:100%;background:none;border:0;border-top:1px solid var(--line2);color:var(--pk2)">Xóa toàn bộ dữ liệu trên máy này<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7FA3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button>
   </div>
   <textarea id="csvOut" rows="4" hidden aria-label="Dữ liệu để dán vào Excel" style="width:100%;margin-top:10px;background:var(--bg);color:#fff;border:1px solid var(--line);border-radius:12px;font-size:13px"></textarea>
   <p class="sub" id="foot" style="font-size:13px;line-height:1.5"></p>
@@ -877,6 +878,15 @@ function offerUndo(text,col,old){if(!old)return;hideUndo();uDo=async()=>{
   $('uT').textContent=text;$('undo').hidden=false;uTimer=setTimeout(hideUndo,10000)}
 $('uB').onclick=()=>{const f=uDo;hideUndo();if(f)f()};
 
+// ---- xóa toàn bộ dữ liệu trên máy (không khôi phục được) ----
+function wipeAll(){logs=[];chots=[];xes=[];open={date:'',ev:0,hev:0,eq:0,ep:0,xq:0,xp:0,car:''};lastBak=0;pend=null;vPend=null;armed='';gateM='';
+  try{localStorage.removeItem(BK)}catch(e){}
+  dirty.clear();saveLocal();gateSet(false);closeChot();renderOpen();fillChotSel(today().slice(0,7));renderAll();
+  toast('Đã xóa toàn bộ dữ liệu','Phần mềm trống, nhập số đầu kỳ để bắt đầu.');go('he-thong')}
+$('bWipe').onclick=()=>{if(document.getElementById('ask'))return;const d=document.createElement('div');d.id='ask';d.setAttribute('role','alertdialog');d.style.cssText='position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,12,24,.8)';
+  d.innerHTML='<div class="hero" style="width:100%;max-width:340px;text-align:center"><div style="font-size:19px;font-weight:700">Xóa toàn bộ dữ liệu?</div><div class="sub" style="font-size:14px;margin-top:8px">Mất hết các lần sạc, đổ xăng, ODO, số đầu kỳ và theo dõi xe trên máy này. Không khôi phục lại được.</div><button type="button" class="btn b-pink" style="width:100%;height:52px;margin-top:14px">Xóa hết</button><button type="button" class="btn b-ghost" style="width:100%;height:52px;margin-top:8px">Giữ lại</button></div>';
+  const[y,n]=d.querySelectorAll('button');y.onclick=()=>{d.remove();wipeAll()};n.onclick=()=>d.remove();document.body.appendChild(d)};
+
 // ---- nhắc sao lưu ----
 const BK='bs6bak',BAK_DAYS=30;let lastBak=0;
 function markBackup(){lastBak=Date.now();if(db)db.doc('cfg/backup').set({at:lastBak}).catch(()=>{});else try{localStorage.setItem(BK,String(lastBak))}catch(e){}renderBak()}
@@ -981,7 +991,7 @@ function renderAll(){dueBanner();renderBak();renderXe();renderCost();renderHome(
 const setNavH=()=>document.documentElement.style.setProperty('--navh',document.querySelector('nav.tabs').offsetHeight+'px');
 setNavH();window.addEventListener('resize',setNavH);if(window.ResizeObserver)new ResizeObserver(setNavH).observe(document.querySelector('nav.tabs'));
 resetForm('e');renderOpen();fillChotSel(today().slice(0,7));renderAll();show(location.hash.slice(1));
-const goLocal=msg=>{if(!local){local=true;loadLocal();renderOpen();fillChotSel(today().slice(0,7));renderAll();gateCheck()}$('status').textContent=msg;$('bBak').hidden=false;$('lRes').hidden=false;$('foot').textContent='Dữ liệu lưu trong trình duyệt của máy này, không gửi đi đâu. Nên sao lưu định kỳ.'};
+const goLocal=msg=>{if(!local){local=true;loadLocal();renderOpen();fillChotSel(today().slice(0,7));renderAll();gateCheck()}$('status').textContent=msg;$('bBak').hidden=false;$('lRes').hidden=false;$('bWipe').hidden=false;$('foot').textContent='Dữ liệu lưu trong trình duyệt của máy này, không gửi đi đâu. Nên sao lưu định kỳ.'};
 const timer=setTimeout(()=>{if(!db)goLocal('Chưa kết nối được kho dữ liệu chung, đang lưu tạm trên máy này.')},10000);
 (async()=>{let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
   if(!d){clearTimeout(timer);return goLocal('Dữ liệu lưu trên máy này.')}
