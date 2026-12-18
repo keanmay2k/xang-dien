@@ -1109,7 +1109,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 7.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 11.'}).catch(()=>{});
 </script>
 </body>
 </html>
