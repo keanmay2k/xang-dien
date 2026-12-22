@@ -304,7 +304,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
         <label class="fld"><span class="e">ODO EV (km)</span><input id="cEV" type="text" inputmode="numeric" autocomplete="off"></label>
         <label class="fld"><span class="x">ODO HEV (km)</span><input id="cHEV" type="text" inputmode="numeric" autocomplete="off"></label>
       </div>
-      <details id="cRemD" style="margin-top:10px"><summary style="color:var(--sky);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center">Thêm: pin, xăng còn đi được (không bắt buộc)</summary><div class="sub" style="font-size:13px;margin:0 0 6px">Đọc trên đồng hồ xe lúc nhập ODO. Số này được cộng vào km của kỳ này và trừ khỏi kỳ sau, để tiền đã đổ, đã sạc nhưng chưa dùng hết không bị tính dồn. Để trống nếu không dùng.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">EV còn đi được (km)</span><input id="cRE" type="text" inputmode="numeric" autocomplete="off"></label><label class="fld"><span class="x">HEV còn đi được (km)</span><input id="cRX" type="text" inputmode="numeric" autocomplete="off"></label></div></details>
+      <details id="cRemD" style="margin-top:10px"><summary style="color:var(--sky);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center">Thêm: pin, xăng còn đi được (không bắt buộc)</summary><div class="sub" style="font-size:13px;margin:0 0 6px">Đọc trên đồng hồ xe lúc nhập ODO. Số này được cộng vào km của kỳ này và trừ khỏi kỳ sau, để tiền đã đổ, đã sạc nhưng chưa dùng hết không bị tính dồn. Để trống nếu không dùng.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">Pin đầy 100% đi được (km)</span><input id="cFull" type="text" inputmode="numeric" autocomplete="off" placeholder="nhập 1 lần"></label><label class="fld"><span class="e">Pin còn lại (%)</span><input id="cPin" type="text" inputmode="numeric" autocomplete="off" placeholder="vd 70"></label></div><div class="sub" style="font-size:12.5px;margin:4px 0 8px" id="cPinH">Nhập % pin thì ô EV còn đi được tự tính. Hoặc nhập thẳng km ở dưới.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">EV còn đi được (km)</span><input id="cRE" type="text" inputmode="numeric" autocomplete="off"></label><label class="fld"><span class="x">HEV còn đi được (km)</span><input id="cRX" type="text" inputmode="numeric" autocomplete="off"></label></div></details>
       <div id="cRun" aria-live="polite"></div>
       <button type="button" class="btn b-sky" id="bChot" style="width:100%;margin-top:12px">Lưu ODO</button>
       <button type="button" class="btn b-ghost" id="bDelOdo" style="width:100%;margin-top:8px" hidden></button>
@@ -346,7 +346,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 12</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 13</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -401,7 +401,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
       <label class="fld"><span class="e">ODO EV (km)</span><input id="tmpEV" type="text" inputmode="numeric" autocomplete="off"></label>
       <label class="fld"><span class="x">ODO HEV (km)</span><input id="tmpHEV" type="text" inputmode="numeric" autocomplete="off"></label>
     </div>
-    <details id="tmpRemD" style="margin-top:10px"><summary style="color:var(--sky);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center">Thêm: pin, xăng còn đi được (không bắt buộc)</summary><div class="sub" style="font-size:13px;margin:0 0 6px">Đọc trên đồng hồ xe lúc nhập ODO. Số này được cộng vào km của kỳ này và trừ khỏi kỳ sau, để tiền đã đổ, đã sạc nhưng chưa dùng hết không bị tính dồn. Để trống nếu không dùng.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">EV còn đi được (km)</span><input id="tmpRE" type="text" inputmode="numeric" autocomplete="off"></label><label class="fld"><span class="x">HEV còn đi được (km)</span><input id="tmpRX" type="text" inputmode="numeric" autocomplete="off"></label></div></details>
+    <details id="tmpRemD" style="margin-top:10px"><summary style="color:var(--sky);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center">Thêm: pin, xăng còn đi được (không bắt buộc)</summary><div class="sub" style="font-size:13px;margin:0 0 6px">Đọc trên đồng hồ xe lúc nhập ODO. Số này được cộng vào km của kỳ này và trừ khỏi kỳ sau, để tiền đã đổ, đã sạc nhưng chưa dùng hết không bị tính dồn. Để trống nếu không dùng.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">Pin đầy 100% đi được (km)</span><input id="tmpFull" type="text" inputmode="numeric" autocomplete="off" placeholder="nhập 1 lần"></label><label class="fld"><span class="e">Pin còn lại (%)</span><input id="tmpPin" type="text" inputmode="numeric" autocomplete="off" placeholder="vd 70"></label></div><div class="sub" style="font-size:12.5px;margin:4px 0 8px" id="tmpPinH">Nhập % pin thì ô EV còn đi được tự tính. Hoặc nhập thẳng km ở dưới.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">EV còn đi được (km)</span><input id="tmpRE" type="text" inputmode="numeric" autocomplete="off"></label><label class="fld"><span class="x">HEV còn đi được (km)</span><input id="tmpRX" type="text" inputmode="numeric" autocomplete="off"></label></div></details>
     <div id="tmpRes" aria-live="polite" style="margin-top:10px"></div>
   </div>
 </div>
@@ -413,7 +413,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
     <label class="fld"><span class="e">EV (km)</span><input id="gEV" type="text" inputmode="decimal" autocomplete="off"></label>
     <label class="fld"><span class="x">HEV (km)</span><input id="gHEV" type="text" inputmode="decimal" autocomplete="off"></label>
   </div>
-  <details id="gRemD" style="margin-top:8px;text-align:left"><summary style="color:var(--sky);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center">Thêm: pin, xăng còn đi được (không bắt buộc)</summary><div class="sub" style="font-size:13px;margin:0 0 6px">Đọc trên đồng hồ xe lúc nhập ODO. Số này được cộng vào km của kỳ này và trừ khỏi kỳ sau, để tiền đã đổ, đã sạc nhưng chưa dùng hết không bị tính dồn. Để trống nếu không dùng.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">EV còn đi được (km)</span><input id="gRE" type="text" inputmode="numeric" autocomplete="off"></label><label class="fld"><span class="x">HEV còn đi được (km)</span><input id="gRX" type="text" inputmode="numeric" autocomplete="off"></label></div></details>
+  <details id="gRemD" style="margin-top:8px;text-align:left"><summary style="color:var(--sky);font-size:14px;cursor:pointer;min-height:44px;display:flex;align-items:center">Thêm: pin, xăng còn đi được (không bắt buộc)</summary><div class="sub" style="font-size:13px;margin:0 0 6px">Đọc trên đồng hồ xe lúc nhập ODO. Số này được cộng vào km của kỳ này và trừ khỏi kỳ sau, để tiền đã đổ, đã sạc nhưng chưa dùng hết không bị tính dồn. Để trống nếu không dùng.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">Pin đầy 100% đi được (km)</span><input id="gFull" type="text" inputmode="numeric" autocomplete="off" placeholder="nhập 1 lần"></label><label class="fld"><span class="e">Pin còn lại (%)</span><input id="gPin" type="text" inputmode="numeric" autocomplete="off" placeholder="vd 70"></label></div><div class="sub" style="font-size:12.5px;margin:4px 0 8px" id="gPinH">Nhập % pin thì ô EV còn đi được tự tính. Hoặc nhập thẳng km ở dưới.</div><div class="g2" style="gap:8px"><label class="fld"><span class="e">EV còn đi được (km)</span><input id="gRE" type="text" inputmode="numeric" autocomplete="off"></label><label class="fld"><span class="x">HEV còn đi được (km)</span><input id="gRX" type="text" inputmode="numeric" autocomplete="off"></label></div></details>
   <div class="sub" style="font-size:12.5px;margin-top:10px" id="gLast"></div>
   <button type="submit" class="btn b-sky" id="gSave" style="width:100%;height:50px;border-radius:14px;font-size:16px;margin-top:14px">Lưu và vào phần mềm</button>
   <div class="msg" id="gMsg" role="status"></div>
@@ -721,7 +721,7 @@ function fillChotSel(m){const y=+m.slice(0,4),Y=new Date().getFullYear(),y0=Math
   $('cYear').innerHTML=Array.from({length:Y+1-y0+1},(_,i)=>y0+i).map(v=>'<option'+(v===y?' selected':'')+'>'+v+'</option>').join('');
   $('cMon').innerHTML=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')).map(v=>'<option'+(v===m.slice(5)?' selected':'')+'>'+v+'</option>').join('');chotSync()}
 function chotM(){return $('cYear').value+'-'+$('cMon').value}
-function chotSync(){const m=chotM(),c=chotOf(m);$('bChot').textContent=(c?'Cập nhật':'Lưu')+' ODO tháng '+m.slice(5)+'/'+m.slice(0,4);$('cEV').value=c?money(c.ev):'';$('cHEV').value=c?money(c.hev):'';$('cRE').value=c&&c.rev?money(c.rev):'';$('cRX').value=c&&c.rhev?money(c.rhev):'';$('cRemD').open=!!(c&&(c.rev||c.rhev));const x=$('bDelOdo');x.hidden=!c;delete x.dataset.sure;x.style.borderColor='';x.textContent='Xóa ODO tháng '+m.slice(5)+'/'+m.slice(0,4);chotRef()}
+function chotSync(){const m=chotM(),c=chotOf(m);$('bChot').textContent=(c?'Cập nhật':'Lưu')+' ODO tháng '+m.slice(5)+'/'+m.slice(0,4);$('cEV').value=c?money(c.ev):'';$('cHEV').value=c?money(c.hev):'';$('cRE').value=c&&c.rev?money(c.rev):'';$('cRX').value=c&&c.rhev?money(c.rhev):'';$('cRemD').open=!!(c&&(c.rev||c.rhev));pinClear('c');const x=$('bDelOdo');x.hidden=!c;delete x.dataset.sure;x.style.borderColor='';x.textContent='Xóa ODO tháng '+m.slice(5)+'/'+m.slice(0,4);chotRef()}
 $('cMon').onchange=chotSync;$('cYear').onchange=chotSync;
 // Bảng số để đối chiếu khi nhập: đầu kỳ và mốc trước đó
 function chotRef(){const m=chotM(),p=prevChot(m),h='<span style="color:var(--mute)">';
@@ -792,8 +792,21 @@ function tmpOpen(){if(!open.date){toast('Chưa xem được','Nhập số đầu
   const cur=today().slice(0,7),p=prevChot(cur),h='<span style="color:var(--mute)">';
   $('tmpT').textContent='ODO hiện tại '+dmy(today());
   $('tmpRef').innerHTML='<div class="cref">'+h+'Mốc để đối chiếu</span><span class="e">EV</span><span class="x">HEV</span><div>'+(p?'Tháng '+monS(p.month):'Lúc nhận xe')+'</div><b>'+fmt(p?p.ev:open.ev)+'</b><b>'+fmt(p?p.hev:open.hev)+'</b></div>';
-  $('tmpEV').value='';$('tmpHEV').value='';$('tmpRE').value='';$('tmpRX').value='';$('tmpRemD').open=false;tmpRender();$('tmpWrap').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('tmpEV').focus(),50)}
+  $('tmpEV').value='';$('tmpHEV').value='';$('tmpRE').value='';$('tmpRX').value='';$('tmpRemD').open=false;pinClear('tmp');tmpRender();$('tmpWrap').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('tmpEV').focus(),50)}
 function closeTmp(){if($('tmpWrap').hidden)return;$('tmpWrap').hidden=true;document.body.style.overflow=''}
+
+// ---- đổi % pin ra km còn đi được (số km pin đầy chỉ lưu trên máy này) ----
+const FULLK='bs6full';
+function pinWire(p){const F=$(p+'Full'),N=$(p+'Pin'),R=$(p+'RE'),H=$(p+'PinH');
+  const upd=()=>{const f=odoNum(F.value),n=N.value.trim()===''?null:+N.value.replace(',','.');
+    if(n==null||N.value.trim()==='')return;
+    if(f==null||Number.isNaN(f)||f<=0){H.textContent='Nhập số km khi pin đầy 100% để đổi ra km.';return}
+    if(!Number.isFinite(n)||n<0||n>100){H.textContent='Pin chỉ nhập từ 0 đến 100.';return}
+    R.value=money(Math.round(f*n/100));H.textContent=n+'% × '+fmt(f)+' km = '+fmt(Math.round(f*n/100))+' km (sửa thẳng ô km nếu cần).';R.dispatchEvent(new Event('input'))};
+  F.oninput=N.oninput=upd;
+  F.onchange=()=>{const f=odoNum(F.value);if(f!=null&&!Number.isNaN(f)&&f>0){try{localStorage.setItem(FULLK,String(f))}catch(e){}['c','tmp','g'].forEach(q=>{const x=$(q+'Full');if(x!==F)x.value=money(f)});F.value=money(f)}}}
+['c','tmp','g'].forEach(p=>{try{const f=+localStorage.getItem(FULLK);if(f>0)$(p+'Full').value=money(f)}catch(e){}pinWire(p)});
+function pinClear(p){const N=$(p+'Pin');if(N)N.value='';const H=$(p+'PinH');if(H)H.textContent='Nhập % pin thì ô EV còn đi được tự tính. Hoặc nhập thẳng km ở dưới.'}
 document.querySelectorAll('[data-tmp]').forEach(b=>b.onclick=tmpOpen);$('tmpClose').onclick=closeTmp;$('tmpEV').oninput=$('tmpHEV').oninput=$('tmpRE').oninput=$('tmpRX').oninput=tmpRender;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTmp()});
 
@@ -916,7 +929,7 @@ function dueBanner(){const m=dueMonth(),a=$('odoAlert');a.hidden=!m||!isLater(m)
 function gateSet(on){$('gate').hidden=!on;document.body.style.overflow=on?'hidden':'';document.querySelectorAll('.app,nav.tabs,#fab,#undo').forEach(e=>e.inert=on)}
 function gateClose(){gateM='';gateSet(false)}
 function gateCheck(){const m=dueMonth();if(!m||isLater(m)){if(gateM)gateClose();return}if(gateM===m)return;gateM=m;
-  const p=prevChot(m);$('gForm').reset();$('gRemD').open=false;$('gSkip').hidden=true;$('gMsg').textContent='';$('gT').textContent='ODO cuối tháng '+monS(m);
+  const p=prevChot(m);$('gForm').reset();$('gRemD').open=false;pinClear('g');{const f=+(localStorage.getItem(FULLK)||0);if(f>0)$('gFull').value=money(f)}$('gSkip').hidden=true;$('gMsg').textContent='';$('gT').textContent='ODO cuối tháng '+monS(m);
   const t=chotOf(m);$('gLast').textContent=(p?'Số đã ghi tháng '+monS(p.month):'Số lúc nhận xe')+': EV '+fmt(p?p.ev:open.ev)+' km · HEV '+fmt(p?p.hev:open.hev)+' km'+(t?'. Số tạm nhập ngày '+dmy(iso(new Date(t.at)))+': EV '+fmt(t.ev)+' km · HEV '+fmt(t.hev)+' km':'');gateSet(true)}
 function gateSkip(t){const b=$('gSkip');b.textContent=t;b.hidden=false}
 $('gSkip').onclick=gateClose;
@@ -1120,7 +1133,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 12.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 13.'}).catch(()=>{});
 </script>
 </body>
 </html>
