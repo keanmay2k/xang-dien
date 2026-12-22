@@ -362,6 +362,8 @@ themeApply(themeGet());
   <h1 id="h1x">Theo dõi xe</h1>
   <div class="sub">Bảo dưỡng, đăng kiểm, bảo hiểm và các việc khác</div>
   <div id="vDue" style="display:flex;flex-direction:column;gap:8px;margin-top:14px"></div>
+  <button type="button" class="btn b-ghost" id="vOdoBtn" style="width:100%;margin-top:10px">Cập nhật ODO hiện tại</button>
+  <div class="sub" style="font-size:12.5px;margin-top:4px">Mốc HEV, EV tính theo ODO lần nhập gần nhất ở mục Theo tháng. Nhập ODO mới để số "còn bao nhiêu km" được cập nhật.</div>
   <button type="button" class="btn b-sky" id="vAdd" style="width:100%;height:52px;margin-top:14px">+ Ghi việc mới</button>
   <form id="vForm" novalidate hidden style="margin-top:14px">
     <div class="gh" style="margin-top:0" id="vTitle">Việc mới</div>
@@ -375,7 +377,9 @@ themeApply(themeGet());
     <div class="gh">Hẹn lần sau<span>không bắt buộc</span></div>
     <div class="card" style="overflow:hidden">
       <div class="lrow"><label for="vNextDate" style="color:var(--mute)">Hạn / ngày hẹn</label><div style="display:flex;align-items:center;gap:8px"><input type="text" id="vNextDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" class="dt"><span class="dpk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" tabindex="-1" aria-label="Chọn trên lịch" data-pick-for="vNextDate"></span></div></div>
-      <label class="lrow"><span>Hẹn ở số km</span><input id="vNextOdo" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="lrow"><span>Hẹn khi ODO HEV đạt (km)</span><input id="vNextHev" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="lrow"><span>Hẹn khi ODO EV đạt (km)</span><input id="vNextEv" type="text" inputmode="numeric" autocomplete="off"></label>
+      <label class="lrow"><span>Hẹn ở tổng km (EV + HEV)</span><input id="vNextOdo" type="text" inputmode="numeric" autocomplete="off"></label>
     </div>
     <button type="submit" class="btn b-sky" id="vSave" style="width:100%;height:56px;border-radius:16px;font-size:17px;margin-top:14px">Lưu</button>
     <button type="button" class="btn b-ghost" id="vCancel" style="width:100%;margin-top:8px">Đóng</button>
@@ -390,7 +394,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 15</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 16</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -530,7 +534,7 @@ const opt=v=>v==null||v===''||isN(v);
 const okId=o=>isO(o)&&typeof o.id==='string'&&/^[\w-]{1,60}$/.test(o.id);
 const okLog=o=>isO(o)&&isDay(o.date)&&isN(o.qty)&&opt(o.price)&&opt(o.total);
 const okChot=o=>isO(o)&&typeof o.month==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(o.month)&&isN(o.ev)&&isN(o.hev)&&opt(o.rev)&&opt(o.rhev);
-const okXe=o=>isO(o)&&isDay(o.date)&&typeof o.type==='string'&&opt(o.cost)&&opt(o.odo)&&opt(o.nextOdo)&&(!o.nextDate||isDay(o.nextDate));
+const okXe=o=>isO(o)&&isDay(o.date)&&typeof o.type==='string'&&opt(o.cost)&&opt(o.odo)&&opt(o.nextOdo)&&opt(o.nextEv)&&opt(o.nextHev)&&(!o.nextDate||isDay(o.nextDate));
 const okOpen=o=>isO(o)&&(!o.date||isDay(o.date))&&['ev','hev','eq','ep','xq','xp'].every(k=>opt(o[k]));
 
 // ---- storage ----
@@ -1016,20 +1020,23 @@ const XE_ONE=new Set(['Bảo dưỡng','Đăng kiểm','Bảo hiểm TNDS','Bả
 const SOON_D=30,SOON_KM=500;
 let vType=XE[0],vEdit=null,vPend=null;
 const xeSorted=()=>xes.filter(o=>o.date&&o.type).sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0));
+const lastOdo=()=>{const c=chots.slice().sort((a,b)=>a.month.localeCompare(b.month)).pop();return c?{ev:c.ev,hev:c.hev,m:c.month}:{ev:open.ev||0,hev:open.hev||0,m:''}};
 const kmNow=()=>Math.max(0,(open.ev||0)+(open.hev||0),...chots.map(c=>c.ev+c.hev),...xes.map(o=>o.odo||0));
 const dayNo=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8))/864e5;
-function dueList(){const seen=new Set(),out=[],km0=kmNow();
-  for(const o of xeSorted()){const has=o.nextDate||o.nextOdo!=null;if(XE_ONE.has(o.type)){if(seen.has(o.type))continue;if(has||o.done)seen.add(o.type)}
+function dueList(){const seen=new Set(),out=[],km0=kmNow(),lo=lastOdo();
+  for(const o of xeSorted()){const has=o.nextDate||o.nextOdo!=null||o.nextEv!=null||o.nextHev!=null;if(XE_ONE.has(o.type)){if(seen.has(o.type))continue;if(has||o.done)seen.add(o.type)}
     if(!has||o.done)continue;
-    const d=o.nextDate?dayNo(o.nextDate)-dayNo(today()):null,k=o.nextOdo!=null?o.nextOdo-km0:null,t=[];
+    const d=o.nextDate?dayNo(o.nextDate)-dayNo(today()):null,k=o.nextOdo!=null?o.nextOdo-km0:null,kh=o.nextHev!=null?o.nextHev-lo.hev:null,ke=o.nextEv!=null?o.nextEv-lo.ev:null,t=[];
     if(d!=null)t.push(d<0?'quá hạn '+fmt(-d)+' ngày':d===0?'đến hạn hôm nay':'còn '+fmt(d)+' ngày');
     if(k!=null)t.push(k<0?'quá '+fmt(-k)+' km':k===0?'đã đến số km hẹn':'còn '+fmt(k)+' km');
-    const lv=(d!=null&&d<0)||(k!=null&&k<=0)?2:(d!=null&&d<=SOON_D)||(k!=null&&k<=SOON_KM)?1:0;
-    out.push({o,lv,d,k,text:t.join(' · '),when:[o.nextDate?dmy(o.nextDate):'',o.nextOdo!=null?fmt(o.nextOdo)+' km':''].filter(Boolean).join(' hoặc ')})}
+    if(kh!=null)t.push(kh<0?'HEV quá '+fmt(-kh)+' km':kh===0?'HEV đã đến mốc':'HEV còn '+fmt(kh)+' km');
+    if(ke!=null)t.push(ke<0?'EV quá '+fmt(-ke)+' km':ke===0?'EV đã đến mốc':'EV còn '+fmt(ke)+' km');
+    const lv=(d!=null&&d<0)||(k!=null&&k<=0)||(kh!=null&&kh<=0)||(ke!=null&&ke<=0)?2:(d!=null&&d<=SOON_D)||(k!=null&&k<=SOON_KM)||(kh!=null&&kh<=SOON_KM)||(ke!=null&&ke<=SOON_KM)?1:0;
+    out.push({o,lv,d,k,text:t.join(' · '),when:[o.nextDate?dmy(o.nextDate):'',o.nextHev!=null?'ODO HEV '+fmt(o.nextHev)+' km':'',o.nextEv!=null?'ODO EV '+fmt(o.nextEv)+' km':'',o.nextOdo!=null?fmt(o.nextOdo)+' km':''].filter(Boolean).join(' hoặc '),at:(kh!=null||ke!=null)?'ODO đã ghi'+(lo.m?' tháng '+monS(lo.m):' lúc nhận xe')+': EV '+fmt(lo.ev)+' · HEV '+fmt(lo.hev):''})}
   return out.sort((a,b)=>b.lv-a.lv||(a.d??1e9)-(b.d??1e9))}
 const LVC=['var(--gold)','#FFA552','var(--pk2)'];
 function renderXe(){const D=dueList();
-  $('vDue').innerHTML=D.length?D.map(x=>'<div class="card" style="padding:12px 16px;border-color:'+LVC[x.lv]+'"><div class="row"><b>'+esc(x.o.type)+'</b><span style="font-size:14px;font-weight:700;text-align:right;color:'+(x.lv?LVC[x.lv]:'var(--ok)')+'">'+x.text+'</span></div><div class="sub" style="font-size:13px">Hẹn '+x.when+(x.o.note?' · '+esc(x.o.note):'')+'</div><button type="button" class="mini" style="margin-top:10px" data-vdone="'+esc(x.o.id)+'">Đã làm xong</button></div>').join(''):'<div class="card sub" style="margin:0;padding:14px 16px">Chưa có lịch hẹn. Khi ghi việc, nhập "Hẹn lần sau" để phần mềm nhắc.</div>';
+  $('vDue').innerHTML=D.length?D.map(x=>'<div class="card" style="padding:12px 16px;border-color:'+LVC[x.lv]+'"><div class="row"><b>'+esc(x.o.type)+'</b><span style="font-size:14px;font-weight:700;text-align:right;color:'+(x.lv?LVC[x.lv]:'var(--ok)')+'">'+x.text+'</span></div><div class="sub" style="font-size:13px">Hẹn '+x.when+(x.o.note?' · '+esc(x.o.note):'')+'</div>'+(x.at?'<div class="sub" style="font-size:12.5px">'+esc(x.at)+'</div>':'')+'<button type="button" class="mini" style="margin-top:10px" data-vdone="'+esc(x.o.id)+'">Đã làm xong</button></div>').join(''):'<div class="card sub" style="margin:0;padding:14px 16px">Chưa có lịch hẹn. Khi ghi việc, nhập "Hẹn lần sau" để phần mềm nhắc.</div>';
   const w=D.filter(x=>x.lv),a=$('xeAlert');a.hidden=!w.length;
   a.innerHTML=w.length?'<button type="button" data-go="xe" class="card" style="width:100%;margin-top:10px;padding:10px 16px;text-align:left;min-height:52px;border-color:'+LVC[w[0].lv]+'"><b style="color:'+LVC[w[0].lv]+'">'+esc(w[0].o.type)+': '+w[0].text+'</b>'+(w.length>1?'<div class="sub" style="font-size:13px;margin:0">Còn '+(w.length-1)+' việc khác cần chú ý</div>':'')+'</button>':'';
   const L=xeSorted();
@@ -1038,10 +1045,11 @@ function renderXe(){const D=dueList();
   $('vSum').textContent=L.length?'Chi phí xe năm '+Y+': '+fmt(sum(o=>o.date.startsWith(Y)))+' đ · Tất cả: '+fmt(sum(()=>true))+' đ. Không cộng vào đồng/km nhiên liệu.':''}
 function vTypesDraw(){$('vTypes').innerHTML=XE.map(t=>'<button type="button" class="chip soft" aria-pressed="'+(t===vType)+'" data-vt="'+t+'">'+t+'</button>').join('')}
 function vOpen(o){vEdit=o?o.id:null;vType=o?o.type:XE[0];vTypesDraw();$('vForm').reset();setD('vDate',o?o.date:today());setD('vNextDate',o?o.nextDate||'':'');
-  $('vNote').value=o?o.note||'':'';$('vCost').value=o&&o.cost!=null?money(o.cost):'';$('vOdo').value=o&&o.odo!=null?money(o.odo):'';$('vNextOdo').value=o&&o.nextOdo!=null?money(o.nextOdo):'';
+  $('vNote').value=o?o.note||'':'';$('vCost').value=o&&o.cost!=null?money(o.cost):'';$('vOdo').value=o&&o.odo!=null?money(o.odo):'';$('vNextOdo').value=o&&o.nextOdo!=null?money(o.nextOdo):'';$('vNextHev').value=o&&o.nextHev!=null?money(o.nextHev):'';$('vNextEv').value=o&&o.nextEv!=null?money(o.nextEv):'';
   $('vTitle').textContent=o?'Sửa việc':'Việc mới';$('vForm').hidden=false;$('vAdd').hidden=true;$('vForm').scrollIntoView({block:'start'})}
 function vClose(){vEdit=null;$('vForm').hidden=true;$('vAdd').hidden=false}
-const vSig=()=>[vEdit,vType,getD('vDate'),$('vNote').value.trim(),$('vCost').value,$('vOdo').value,getD('vNextDate'),$('vNextOdo').value].join('|');
+const vSig=()=>[vEdit,vType,getD('vDate'),$('vNote').value.trim(),$('vCost').value,$('vOdo').value,getD('vNextDate'),$('vNextOdo').value,$('vNextHev').value,$('vNextEv').value].join('|');
+$('vOdoBtn').onclick=()=>{go('theo-thang');openChot(today().slice(0,7))};
 $('vAdd').onclick=()=>vOpen();$('vCancel').onclick=vClose;
 $('vTypes').onclick=e=>{const b=e.target.closest('[data-vt]');if(b){vType=b.dataset.vt;vTypesDraw()}};
 $('vForm').onsubmit=async e=>{e.preventDefault();
@@ -1050,7 +1058,7 @@ $('vForm').onsubmit=async e=>{e.preventDefault();
   if(+date.slice(0,4)>new Date().getFullYear()+1||+date.slice(0,4)<2000)return stop('Năm '+date.slice(0,4)+' không hợp lý.');
   if($('vNextDate').value.trim()&&!nd)return stop('Ngày hẹn chưa đúng, nhập dạng 15/12/2027.');
   if(nd&&nd<=date)return stop('Ngày hẹn phải sau ngày làm.');
-  const n={};for(const[id,name]of[['vCost','Số tiền'],['vOdo','Số km lúc làm'],['vNextOdo','Số km hẹn']]){const raw=$(id).value.trim(),v=id==='vCost'?num(raw):odoNum(raw);if(raw&&(v==null||!(v>=0)))return stop(name+(id==='vCost'?' chưa đúng.':' chỉ nhập số km nguyên.'));n[id]=raw?v:null}
+  const n={};for(const[id,name]of[['vCost','Số tiền'],['vOdo','Số km lúc làm'],['vNextOdo','Số km hẹn'],['vNextHev','Mốc ODO HEV'],['vNextEv','Mốc ODO EV']]){const raw=$(id).value.trim(),v=id==='vCost'?num(raw):odoNum(raw);if(raw&&(v==null||!(v>=0)))return stop(name+(id==='vCost'?' chưa đúng.':' chỉ nhập số km nguyên.'));n[id]=raw?v:null}
   if(n.vNextOdo!=null&&n.vOdo!=null&&n.vNextOdo<=n.vOdo)return stop('Số km hẹn phải lớn hơn số km lúc làm.');
   const sig=vSig();
   const warn=[],carKm=Math.max((open.ev||0)+(open.hev||0),...chots.map(c=>c.ev+c.hev));
@@ -1060,7 +1068,7 @@ $('vForm').onsubmit=async e=>{e.preventDefault();
   if(warn.length&&armed!=='xe'+sig){armed='xe'+sig;return stop('Kiểm tra lại: '+warn.join('; ')+'. Nếu đúng, bấm Lưu lần nữa.')}
   armed='';
   const id=vEdit||(vPend&&vPend.sig===sig?vPend.id:'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));vPend={sig,id};
-  const o={id,type:vType,date,note:$('vNote').value.trim(),cost:n.vCost,odo:n.vOdo,nextDate:nd,nextOdo:n.vNextOdo,at:Date.now()};
+  const o={id,type:vType,date,note:$('vNote').value.trim(),cost:n.vCost,odo:n.vOdo,nextDate:nd,nextOdo:n.vNextOdo,...(n.vNextHev!=null?{nextHev:n.vNextHev}:{}),...(n.vNextEv!=null?{nextEv:n.vNextEv}:{}),at:Date.now()};
   const done=()=>{if(vPend&&vPend.id===id)vPend=null;toast('Đã lưu '+o.type.toLowerCase(),dmy(o.date)+(o.cost!=null?' · '+fmt(o.cost)+' đ':''))};
   try{$('vSave').disabled=true;await wait(put('xe',o),()=>{if(vSig()===sig)vClose();done()});vClose();done()}
   catch(err){if(err&&err.slow){toast(SLOWT,SLOWM,1);flash($('vMsg'),SLOWT+'. Có mạng bấm Lưu lại.',1)}else stop('Không lưu được, kiểm tra kết nối rồi thử lại.')}finally{$('vSave').disabled=false}};
@@ -1194,7 +1202,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 15.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 16.'}).catch(()=>{});
 </script>
 </body>
 </html>
