@@ -394,7 +394,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 16</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 17</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -837,15 +837,17 @@ function tmpCalc(ev,hev,re=0,rx=0){const cur=today().slice(0,7),o=openM();
   const sum=(k,f)=>P.filter(x=>x.kind===k).reduce((s,x)=>s+(x[f]||0),0),cnt=k=>P.filter(x=>x.kind===k).length;
   const kmE=withOpen?ev+re:ev+re-aE(p),kmX=withOpen?hev+rx:hev+rx-aX(p);
   const cE=(withOpen?open.eq*open.ep:0)+sum('e','total'),cX=(withOpen?open.xq*open.xp:0)+sum('x','total');
-  return{b,p,withOpen,kmE,kmX,cE,cX,nE:cnt('e'),nX:cnt('x'),dE:kmE>0?cE/kmE:NaN,dX:kmX>0?cX/kmX:NaN,dA:kmE+kmX>0?(cE+cX)/(kmE+kmX):NaN,
+  const qE=(withOpen?open.eq||0:0)+sum('e','qty'),qX=(withOpen?open.xq||0:0)+sum('x','qty');
+  return{b,p,withOpen,kmE,kmX,cE,cX,qE,qX,pE:kmE>0?qE/kmE*100:NaN,pX:kmX>0?qX/kmX*100:NaN,nE:cnt('e'),nX:cnt('x'),dE:kmE>0?cE/kmE:NaN,dX:kmX>0?cX/kmX:NaN,dA:kmE+kmX>0?(cE+cX)/(kmE+kmX):NaN,
     from:p?(p.month!==prevMon(cur)?'gộp từ sau '+monS(p.month):'01/'+cur.slice(5)+'/'+cur.slice(0,4)):(cur===o?'ngày nhận xe '+dmy(open.date)+' (gồm số đầu kỳ)':'đầu kỳ (gồm số đầu kỳ)'),big:kmE+kmX>LIM.km*Math.max(1,(+cur.slice(0,4)-+(p?p.month:o).slice(0,4))*12+(+cur.slice(5)-+(p?p.month:o).slice(5)))}}
 function tmpRender(){const ev=odoNum($('tmpEV').value),hev=odoNum($('tmpHEV').value),re=odoNum($('tmpRE').value)||0,rx=odoNum($('tmpRX').value)||0,el=$('tmpRes');
   if(ev==null||hev==null){el.innerHTML='<div class="sub" style="margin:0">Nhập đủ ODO EV và ODO HEV trên đồng hồ xe.</div>';return}
   if(Number.isNaN(ev)||Number.isNaN(hev)){el.innerHTML='<div style="color:var(--pk2);font-size:14px">'+esc(ODOSAI)+'</div>';return}
   if(Number.isNaN(re)||Number.isNaN(rx)){el.innerHTML='<div style="color:var(--pk2);font-size:14px">Số km còn đi được chỉ nhập số nguyên, không âm.</div>';return}
   const r=tmpCalc(ev,hev,re,rx);if(r.err){el.innerHTML='<div style="color:var(--pk2);font-size:14px">'+esc(r.err)+'</div>';return}
-  const tl=(k,d,km,c,n)=>'<div class="tile"><div class="h '+k+'">'+(k==='e'?BOLT('#8FD3FF')+'Điện':PUMP('#FF7FA3')+'Xăng')+'</div><div class="v">'+fmt(d)+' <small>đ/km</small></div><div class="d">'+fmt(km)+' km · '+fmt(c)+' đ<br>'+n+' lần '+(k==='e'?'sạc':'đổ')+'</div></div>';
-  el.innerHTML='<div class="sub lbl" style="margin:0;font-size:13px">Từ '+esc(r.from)+' đến '+dmy(today())+'</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><div class="big" style="font-size:44px">'+fmt(r.dA)+'</div><div class="unit">đ/km</div></div><div style="font-size:14px;color:var(--mute)">Tổng '+fmt(r.cE+r.cX)+' đ · '+fmt(r.kmE+r.kmX)+' km</div><div class="tl">'+tl('e',r.dE,r.kmE,r.cE,r.nE)+tl('x',r.dX,r.kmX,r.cX,r.nX)+'</div>'+(r.big?'<div style="color:var(--pk2);font-size:13px;margin-top:8px">Kiểm tra lại ODO: tăng '+fmt(r.kmE+r.kmX)+' km là rất nhiều.</div>':'')+(r.kmE+r.kmX===0?'<div class="sub" style="font-size:13px;margin-top:8px">Chưa đi thêm km nào so với mốc trước.</div>':'')+'<div class="sub" style="font-size:12.5px;margin-top:8px">Số tạm để tham khảo, chưa lưu. Chốt tháng thì nhập ở "Nhập ODO cuối tháng".</div>'}
+  const dec=v=>Number.isFinite(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:1}):'–';
+  const tl=(k,d,km,c,n,p100)=>'<div class="tile"><div class="h '+k+'">'+(k==='e'?BOLT('#8FD3FF')+'Điện':PUMP('#FF7FA3')+'Xăng')+'</div><div class="v">'+fmt(d)+' <small>đ/km</small></div><div style="font-weight:700;font-size:15px;margin-top:2px">'+dec(p100)+' <small style="font-weight:500;color:var(--mute)">'+(k==='e'?'kWh':'lít')+'/100 km</small></div><div class="d">'+fmt(km)+' km · '+fmt(c)+' đ<br>'+n+' lần '+(k==='e'?'sạc':'đổ')+'</div></div>';
+  el.innerHTML='<div class="sub lbl" style="margin:0;font-size:13px">Từ '+esc(r.from)+' đến '+dmy(today())+'</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><div class="big" style="font-size:44px">'+fmt(r.dA)+'</div><div class="unit">đ/km</div></div><div style="font-size:14px;color:var(--mute)">Tổng '+fmt(r.cE+r.cX)+' đ · '+fmt(r.kmE+r.kmX)+' km</div><div class="tl">'+tl('e',r.dE,r.kmE,r.cE,r.nE,r.pE)+tl('x',r.dX,r.kmX,r.cX,r.nX,r.pX)+'</div><div class="sub" style="font-size:12.5px;margin-top:6px">Mỗi 100 km hết bao nhiêu kWh điện, bao nhiêu lít xăng: tính theo lượng đã sạc, đã đổ trong kỳ chia cho km đã đi.</div>'+(r.big?'<div style="color:var(--pk2);font-size:13px;margin-top:8px">Kiểm tra lại ODO: tăng '+fmt(r.kmE+r.kmX)+' km là rất nhiều.</div>':'')+(r.kmE+r.kmX===0?'<div class="sub" style="font-size:13px;margin-top:8px">Chưa đi thêm km nào so với mốc trước.</div>':'')+'<div class="sub" style="font-size:12.5px;margin-top:8px">Số tạm để tham khảo, chưa lưu. Chốt tháng thì nhập ở "Nhập ODO cuối tháng".</div>'}
 function tmpOpen(){if(!open.date){toast('Chưa xem được','Nhập số đầu kỳ ở mục Hệ thống trước.',1);return}
   const cur=today().slice(0,7),p=prevChot(cur),h='<span style="color:var(--mute)">';
   $('tmpT').textContent='ODO hiện tại '+dmy(today());
@@ -1202,7 +1204,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 16.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 17.'}).catch(()=>{});
 </script>
 </body>
 </html>
