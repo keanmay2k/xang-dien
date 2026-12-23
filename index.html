@@ -168,6 +168,34 @@ section[data-v=tong-quan]{padding-bottom:110px}
 #tmpBox .msg:empty{display:none}
 #tmpRes .tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .thB{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-weight:600}.thB[aria-pressed=true]{background:var(--sky);color:#0A2540;border-color:var(--sky)}
+#hi{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 22px);background:radial-gradient(120% 70% at 50% 38%,var(--p2) 0,var(--bg) 70%);color:var(--ink);overflow:hidden}
+#hi[hidden]{display:none}
+#hi .hg{font-size:30px;font-weight:800;letter-spacing:.2px;text-align:center;margin:6px 0 0}
+#hi .hs{color:var(--mute);font-size:15px;text-align:center;margin:6px 0 0}
+#hi .hb{font-size:12px;letter-spacing:4px;color:var(--mute);margin:0;font-weight:700}
+#hi .sc{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:1000px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#hi .tilt{position:relative;width:0;height:0;transform-style:preserve-3d;transform:translateY(10px) rotateX(-17deg) scale(var(--cs,1.3))}
+#hi .car{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+#hi .cf{position:absolute;left:0;top:0}
+#hi .cb{background:var(--carc,#2F7FC8)}
+#hi .s1{background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 32%,rgba(0,0,0,.22))}
+#hi .s2{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.08) 40%,rgba(0,0,0,.34))}
+#hi .tp{background-image:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.12))}
+#hi .bt{background:#10151c}
+#hi .gl{background:linear-gradient(160deg,#9fd0f2,#2a4a69 60%,#16283a)}
+#hi .tz{background:var(--carc,#2F7FC8);clip-path:polygon(0 100%,100% 100%,83.3% 0,16.7% 0)}
+#hi .tz i{position:absolute;inset:4px 7px 0;background:linear-gradient(160deg,#a9d8f7,#2a4a69 62%,#16283a);clip-path:polygon(0 100%,100% 100%,82.5% 0,17.5% 0)}
+#hi .wh{border-radius:50%;background:radial-gradient(circle,#d4dfeb 0 20%,#7f93a8 22% 36%,#15181d 38%)}
+#hi .wt{border-radius:50%;background:#0c0e12}
+#hi .hl{position:absolute;top:7px;width:22px;height:8px;border-radius:4px;background:#fff7d6;box-shadow:0 0 10px #fff2a8}
+#hi .tl{position:absolute;top:7px;width:26px;height:6px;border-radius:3px;background:#ff3b4e;box-shadow:0 0 10px #ff3b4e}
+#hi .gr{position:absolute;left:50%;top:50%;width:340px;height:96px;margin:-8px 0 0 -170px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0));transform:translateY(40px)}
+#hi .rg{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:2px solid var(--sky);opacity:.35;transform:translateY(44px) rotateX(90deg)}
+#hi .q{width:100%;max-width:420px;text-align:center}
+#hi .q h2{font-size:21px;line-height:1.3;margin:0 0 14px}
+#hi .q .btn{width:100%;height:56px;border-radius:18px;font-size:18px;margin-top:10px;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){#hi .rg{display:none}}
+
 </style>
 <script>
 /* Giao diện: tối xanh (mặc định), hồng pastel, trắng, theo máy. Lưu trên máy này. */
@@ -206,6 +234,7 @@ text[fill="#A9C3DD"]{fill:#5B7490}
 THEMES.hong=THEMES.trang+`
 :root{--bg:#FFF1F6;--p1:#FFF9FB;--p2:#FFE6EF;--line:#F2C4D6;--line2:#F9DCE7;--ink:#4A2336;--mute:#96647A;--sky:#D9578A}
 html,body{background:#FFF1F6;color:#4A2336}
+:root{--carc:#E0679A}#hi .gr{background:radial-gradient(closest-side,rgba(120,40,70,.28),rgba(0,0,0,0))}
 .card,.hero{box-shadow:0 1px 4px rgba(217,87,138,.14)}
 .tile{background:#FFF1F6;border-color:rgba(217,87,138,.35)}
 .gold .lbl{color:#B5476F}
@@ -420,7 +449,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 18</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 19</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -458,6 +487,8 @@ themeApply(themeGet());
   <div class="card" style="padding:12px 16px">
     <div role="group" aria-label="Chọn giao diện" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button type="button" class="thB" data-th="toi">Tối xanh</button><button type="button" class="thB" data-th="hong">Hồng pastel</button><button type="button" class="thB" data-th="trang">Trắng</button><button type="button" class="thB" data-th="auto">Theo máy</button></div>
     <div class="sub" style="font-size:13px;margin-top:8px">Đổi ngay, chỉ lưu trên máy này. "Theo máy" tự sáng hoặc tối theo cài đặt điện thoại.</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button type="button" class="thB" id="hiPrev" style="height:44px">Xem màn chào</button><button type="button" class="thB" id="hiTog" style="height:44px" aria-pressed="true">Màn chào: Bật</button></div>
+    <div class="sub" style="font-size:13px;margin-top:8px">Mỗi ngày hỏi một lần: hôm qua có sạc điện hay đổ xăng không. Chỉ lưu trên máy này.</div>
   </div>
   <div class="gh">Pin</div>
   <div class="card" style="padding:12px 16px">
@@ -504,6 +535,15 @@ themeApply(themeGet());
   <button type="button" class="btn b-ghost" id="gLater" style="width:100%;margin-top:8px">Để sau</button>
   <button type="button" class="lnk" id="gSkip" style="width:100%" hidden></button>
 </form></div>
+<div id="hi" role="dialog" aria-modal="true" aria-labelledby="hiG" hidden>
+  <p class="hb">BYD · SEALION 6</p>
+  <h1 class="hg" id="hiG">Chào buổi sáng</h1>
+  <p class="hs" id="hiS">Chúc anh một ngày đi xe an toàn</p>
+  <div class="sc" id="hiSc" aria-hidden="true"><div class="tilt"><div class="gr"></div><div class="car" id="hiCar"></div></div></div>
+  <div class="q"><h2 id="hiQ">Hôm qua anh có sạc điện hay đổ xăng không?</h2>
+    <button type="button" class="btn b-sky" id="hiYes">Có, nhập ngay</button>
+    <button type="button" class="btn b-ghost" id="hiNo">Không, vào ứng dụng</button></div>
+</div>
 <div id="pick" role="dialog" aria-modal="true" aria-labelledby="pT" hidden style="position:fixed;inset:0;z-index:12;background:rgba(4,12,24,.8);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)"><div class="hero" style="width:100%;max-width:440px;max-height:100%;overflow:auto;padding:18px 16px"><div class="row"><div id="pT" style="font-weight:700;font-size:19px">Nhập mới</div><button type="button" class="navb" id="pClose" aria-label="Đóng">✕</button></div><button type="button" class="btn b-sky" id="bQuick" style="width:100%;height:96px;border-radius:20px;font-size:20px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Nhập bằng giọng nói</button><div class="sub" style="text-align:center;margin:8px 0 0">Ví dụ: “sạc 7 ký giá 4000”</div><div class="sub" style="text-align:center;margin:18px 0 8px">hoặc nhập tay</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button type="button" class="btn b-ghost" data-add="e" style="height:60px;padding:0 6px;white-space:nowrap;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Sạc điện</button><button type="button" class="btn b-ghost" data-add="x" style="height:60px;padding:0 6px;white-space:nowrap;font-size:17px;color:var(--pk2);display:flex;align-items:center;justify-content:center;gap:6px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M3 22h12M6 7h6M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Đổ xăng</button></div></div></div>
 <div id="qWrap" role="dialog" aria-modal="true" aria-labelledby="qT" hidden style="position:fixed;inset:0;z-index:13;overflow:auto;background:rgba(4,12,24,.85);padding:calc(env(safe-area-inset-top) + 12px) 12px 40vh"><div class="hero" style="max-width:440px;margin:0 auto;padding:14px 16px"><div class="row"><div id="qT" style="font-weight:700;font-size:18px">Nhập bằng giọng nói</div><button type="button" class="navb" id="qClose" aria-label="Đóng">✕</button></div><div class="sub">Bấm micro trên bàn phím rồi nói: sạc 7 ký giá 4000</div><textarea id="qText" rows="2" autocomplete="off" style="width:100%;margin-top:10px;background:var(--bg);color:#fff;border:1px solid var(--sky);border-radius:12px;padding:10px 12px;font:inherit;font-size:18px"></textarea><div id="qOut" aria-live="polite" style="margin-top:8px"></div><button type="button" class="btn b-sky" id="qSave" style="width:100%;height:52px;margin-top:10px">Lưu</button><button type="button" class="btn b-ghost" id="qEdit" style="width:100%;margin-top:8px">Sửa chi tiết</button></div></div>
 <div id="undo" role="status" hidden><span id="uT"></span><button type="button" id="uB">Hoàn tác</button></div>
@@ -1226,11 +1266,48 @@ $('qText').oninput=qShow;$('qClose').onclick=qClose;
 $('qEdit').onclick=()=>{const r=qRes;if(!r)return;qClose();qFill(r)};
 // lưu qua đúng biểu mẫu có sẵn nên mọi kiểm tra cũ vẫn áp dụng
 $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $('form').onsubmit({preventDefault(){}});if($('iQty').value==='')go('tong-quan')};
+
+// ---- màn chào mỗi ngày: hỏi hôm qua có sạc/đổ xăng không, xe 3D quay ----
+{const HK='bs6hi',HOFF='bs6hioff',hi=$('hi'),car=$('hiCar'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const face=(w,h,tr,cl,inner)=>{const d=document.createElement('div');d.className='cf '+cl;d.style.cssText='width:'+w+'px;height:'+h+'px;margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px;transform:'+tr;if(inner)d.innerHTML=inner;car.appendChild(d)};
+  // thân xe dài 200 (trục x, đầu xe ở +x), cao 40, rộng 88
+  face(200,40,'translate3d(0,0,44px)','cb s1');face(200,40,'translate3d(0,0,-44px)','cb s2');
+  face(88,40,'translate3d(100px,0,0) rotateY(90deg)','cb s1','<i class="hl" style="left:8px"></i><i class="hl" style="right:8px"></i>');
+  face(88,40,'translate3d(-100px,0,0) rotateY(90deg)','cb s2','<i class="tl" style="left:6px"></i><i class="tl" style="right:6px"></i>');
+  face(200,88,'translate3d(0,-20px,0) rotateX(90deg)','cb tp');face(200,88,'translate3d(0,20px,0) rotateX(90deg)','bt');
+  // khoang lái hình thang
+  face(120,36,'translate3d(-14px,-38px,39px)','tz','<i></i>');face(120,36,'translate3d(-14px,-38px,-39px)','tz','<i></i>');
+  face(78,41.2,'translate3d(36px,-38px,0) rotateZ(-29deg) rotateY(90deg)','gl');
+  face(78,41.2,'translate3d(-64px,-38px,0) rotateZ(29deg) rotateY(90deg)','gl');
+  face(80,78,'translate3d(-14px,-56px,0) rotateX(90deg)','cb tp');
+  [[62,1],[62,-1],[-62,1],[-62,-1]].forEach(([x,z])=>{face(43,43,'translate3d('+x+'px,19px,'+z*42+'px)','wt');face(43,43,'translate3d('+x+'px,19px,'+z*45+'px)','wt');face(43,43,'translate3d('+x+'px,19px,'+z*48+'px)','wh')});
+  let ang=-35,raf=0,last=0,drag=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paint=()=>{car.style.transform='rotateY('+ang+'deg)'};
+  const tick=t=>{if(hi.hidden){raf=0;return}if(!drag&&!still)ang+=(t-(last||t))*0.024;last=t;paint();raf=requestAnimationFrame(tick)};
+  const sc=$('hiSc');sc.addEventListener('pointerdown',e=>{drag={x:e.clientX};try{sc.setPointerCapture(e.pointerId)}catch(_){}});
+  sc.addEventListener('pointermove',e=>{if(!drag)return;ang+=(e.clientX-drag.x)*0.6;drag.x=e.clientX;paint()});
+  const up=()=>{drag=null};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
+  const fit=()=>{const w=Math.min(innerWidth,460);hi.style.setProperty('--cs',Math.max(.9,Math.min(1.55,(w-60)/230)).toFixed(2))};
+  const offGet=()=>{try{return localStorage.getItem(HOFF)==='1'}catch(e){return false}};
+  function hiClose(mark){hi.hidden=true;document.body.style.overflow='';if(mark){try{localStorage.setItem(HK,today())}catch(e){}}}
+  function hiOpen(){const h=new Date().getHours(),y=ymd(new Date(Date.now()-864e5)),n=(typeof logs!=='undefined'?logs:[]).filter(x=>x.date===y).length;
+    $('hiG').textContent=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
+    $('hiQ').textContent=n?'Hôm qua đã ghi '+n+' lần sạc, đổ. Còn thiếu lần nào không?':'Hôm qua anh có sạc điện hay đổ xăng không?';
+    $('hiYes').textContent=n?'Còn thiếu, nhập thêm':'Có, nhập ngay';$('hiNo').textContent=n?'Đủ rồi, vào ứng dụng':'Không, vào ứng dụng';
+    fit();hi.hidden=false;document.body.style.overflow='hidden';last=0;if(!raf)raf=requestAnimationFrame(tick);setTimeout(()=>$('hiYes').focus(),50)}
+  $('hiNo').onclick=()=>hiClose(true);
+  $('hiYes').onclick=()=>{hiClose(true);pickShow(true)};
+  addEventListener('resize',()=>{if(!hi.hidden)fit()});
+  const tg=$('hiTog'),mark=()=>{const on=!offGet();tg.setAttribute('aria-pressed',on?'true':'false');tg.textContent='Màn chào: '+(on?'Bật':'Tắt')};
+  tg.onclick=()=>{try{if(offGet())localStorage.removeItem(HOFF);else localStorage.setItem(HOFF,'1')}catch(e){}mark()};mark();
+  $('hiPrev').onclick=hiOpen;
+  let seen='';try{seen=localStorage.getItem(HK)||''}catch(e){}
+  if(!offGet()&&seen!==today())hiOpen()}
 }
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 18.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 19.'}).catch(()=>{});
 </script>
 </body>
 </html>
