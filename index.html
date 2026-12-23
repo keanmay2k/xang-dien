@@ -175,7 +175,7 @@ section[data-v=tong-quan]{padding-bottom:110px}
 #hi .hb{font-size:12px;letter-spacing:4px;color:var(--mute);margin:0;font-weight:700}
 #hi .sc{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:1000px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #hi .stage{position:relative;width:min(100%,440px);height:100%;max-height:330px;perspective:900px}
-#hi .tt{position:absolute;left:50%;bottom:calc(58px - min(46vw,200px));width:min(92vw,400px);aspect-ratio:1;transform:translateX(-50%) rotateX(74deg)}
+#hi .tt{position:absolute;left:50%;bottom:calc(108px - min(56vw,240px));width:min(112vw,480px);aspect-ratio:1;transform:translateX(-50%) rotateX(74deg)}
 #hi .tt i{position:absolute;border-radius:50%}
 #hi .tt .g{inset:0;background:radial-gradient(closest-side,var(--sky) 0,transparent 100%);opacity:.22}
 #hi .tt .r1{inset:2%;border:2px solid var(--sky);opacity:.5}
@@ -444,7 +444,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 22</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 23</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -1291,7 +1291,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 22.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 23.'}).catch(()=>{});
 </script>
 </body>
 </html>
