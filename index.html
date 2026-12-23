@@ -174,33 +174,22 @@ section[data-v=tong-quan]{padding-bottom:110px}
 #hi .hs{color:var(--mute);font-size:15px;text-align:center;margin:6px 0 0}
 #hi .hb{font-size:12px;letter-spacing:4px;color:var(--mute);margin:0;font-weight:700}
 #hi .sc{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;perspective:1000px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-#hi .tilt{position:relative;width:0;height:0;transform-style:preserve-3d;transform:translateY(10px) rotateX(-19deg) scale(var(--cs,1.3))}
-#hi .car{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
-#hi .cf{position:absolute;left:0;top:0}
-#hi .cb{background:var(--carc,#171b22)}
-#hi .s1{background-image:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.05) 28%,rgba(0,0,0,.35) 80%,rgba(0,0,0,.6))}
-#hi .s2{background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.1) 40%,rgba(0,0,0,.5))}
-#hi .tp{background-image:linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,.10))}
-#hi .bt{background:#05070a}
-#hi .gl{background:linear-gradient(160deg,#6f8aa3,#22364a 55%,#0d1621)}
-#hi .gg{background:linear-gradient(180deg,#5f7a93,#1b2c3d 38%,var(--carc,#171b22) 38%)}
-#hi .tz{background:var(--carc,#171b22);clip-path:polygon(0 30px,154px 30px,114px 2px,44px 4px,2px 24px)}
-#hi .tz i{position:absolute;inset:0;background:linear-gradient(160deg,#7d97af,#22364a 55%,#0d1621)}
-#hi .tz .w1{clip-path:polygon(140px 27px,111px 5px,88px 5px,88px 27px)}
-#hi .tz .w2{clip-path:polygon(82px 27px,82px 5px,48px 6px,20px 27px)}
-#hi .wa{border-radius:50%;background:#030405}
-#hi .wh{border-radius:50%;box-sizing:border-box;border:5px solid #0b0d11;background:radial-gradient(circle,#2b323b 0 12%,transparent 13%),repeating-conic-gradient(#d2dbe6 0 22deg,#4a5563 22deg 72deg)}
-#hi .wt{border-radius:50%;background:#0b0d11}
-#hi .hl{position:absolute;top:5px;width:26px;height:4px;border-radius:2px;background:#f4fbff;box-shadow:0 0 9px #cfeaff}
-#hi .gk{position:absolute;left:12%;right:12%;bottom:3px;height:11px;border-radius:5px;background:#06080b}
-#hi .tl{position:absolute;top:5px;width:20px;height:5px;border-radius:2px;background:#ff2d45;box-shadow:0 0 10px #ff2d45}
-#hi .tb{position:absolute;top:6px;left:24px;right:24px;height:3px;background:#ff2d45;box-shadow:0 0 9px #ff2d45}
-#hi .gr{position:absolute;left:50%;top:50%;width:340px;height:96px;margin:-8px 0 0 -170px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0));transform:translateY(40px)}
-#hi .rg{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:2px solid var(--sky);opacity:.35;transform:translateY(44px) rotateX(90deg)}
+#hi .stage{position:relative;width:min(100%,440px);height:100%;max-height:330px;perspective:900px}
+#hi .tt{position:absolute;left:50%;bottom:calc(58px - min(46vw,200px));width:min(92vw,400px);aspect-ratio:1;transform:translateX(-50%) rotateX(74deg)}
+#hi .tt i{position:absolute;border-radius:50%}
+#hi .tt .g{inset:0;background:radial-gradient(closest-side,var(--sky) 0,transparent 100%);opacity:.22}
+#hi .tt .r1{inset:2%;border:2px solid var(--sky);opacity:.5}
+#hi .tt .r2{inset:14%;border:1px dashed var(--sky);opacity:.45;animation:hiSp 14s linear infinite reverse}
+#hi .tt .sw{inset:2%;background:conic-gradient(from 0deg,transparent 0 62%,var(--sky) 100%);-webkit-mask:radial-gradient(closest-side,transparent 94%,#000 95%);mask:radial-gradient(closest-side,transparent 94%,#000 95%);opacity:.8;animation:hiSp 5s linear infinite}
+@keyframes hiSp{to{transform:rotate(360deg)}}
+#hi .cw{position:absolute;left:50%;bottom:44px;width:min(88vw,410px);transform:translateX(-50%);transform-origin:50% 100%}
+#hi .cw img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 14px rgba(0,0,0,.45));-webkit-box-reflect:below -6px linear-gradient(transparent 72%,rgba(255,255,255,.16));pointer-events:none}
+#hi .cw b{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.62) 50%,transparent 62%) 130% 0/260% 100% no-repeat;-webkit-mask:url(sealion6.webp) center/100% 100% no-repeat;mask:url(sealion6.webp) center/100% 100% no-repeat;animation:hiSh 4.8s ease-in-out infinite}
+@keyframes hiSh{0%,18%{background-position:130% 0}62%,100%{background-position:-30% 0}}
 #hi .q{width:100%;max-width:420px;text-align:center}
 #hi .q h2{font-size:21px;line-height:1.3;margin:0 0 14px}
 #hi .q .btn{width:100%;height:56px;border-radius:18px;font-size:18px;margin-top:10px;display:flex;align-items:center;justify-content:center}
-@media (prefers-reduced-motion:reduce){#hi .rg{display:none}}
+@media (prefers-reduced-motion:reduce){#hi .tt i,#hi .cw b{animation:none}}
 
 </style>
 <script>
@@ -240,7 +229,7 @@ text[fill="#A9C3DD"]{fill:#5B7490}
 THEMES.hong=THEMES.trang+`
 :root{--bg:#FFF1F6;--p1:#FFF9FB;--p2:#FFE6EF;--line:#F2C4D6;--line2:#F9DCE7;--ink:#4A2336;--mute:#96647A;--sky:#D9578A}
 html,body{background:#FFF1F6;color:#4A2336}
-:root{}#hi .gr{background:radial-gradient(closest-side,rgba(120,40,70,.28),rgba(0,0,0,0))}
+
 .card,.hero{box-shadow:0 1px 4px rgba(217,87,138,.14)}
 .tile{background:#FFF1F6;border-color:rgba(217,87,138,.35)}
 .gold .lbl{color:#B5476F}
@@ -455,7 +444,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 20</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 21</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -545,7 +534,7 @@ themeApply(themeGet());
   <p class="hb">BYD · SEALION 6</p>
   <h1 class="hg" id="hiG">Chào buổi sáng</h1>
   <p class="hs" id="hiS">Chúc anh một ngày đi xe an toàn</p>
-  <div class="sc" id="hiSc" aria-hidden="true"><div class="tilt"><div class="gr"></div><div class="car" id="hiCar"></div></div></div>
+  <div class="sc" id="hiSc" aria-hidden="true"><div class="stage"><div class="tt"><i class="g"></i><i class="r1"></i><i class="r2"></i><i class="sw"></i></div><div class="cw" id="hiCar"><img src="sealion6.webp" alt="" draggable="false"><b></b></div></div></div>
   <div class="q"><h2 id="hiQ">Hôm qua anh có sạc điện hay đổ xăng không?</h2>
     <button type="button" class="btn b-sky" id="hiYes">Có, nhập ngay</button>
     <button type="button" class="btn b-ghost" id="hiNo">Không, vào ứng dụng</button></div>
@@ -1275,31 +1264,20 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 
 // ---- màn chào mỗi ngày: hỏi hôm qua có sạc/đổ xăng không, xe 3D quay ----
 {const HK='bs6hi',HOFF='bs6hioff',hi=$('hi'),car=$('hiCar'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const face=(w,h,tr,cl,inner)=>{const d=document.createElement('div');d.className='cf '+cl;d.style.cssText='width:'+w+'px;height:'+h+'px;margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px;transform:'+tr;if(inner)d.innerHTML=inner;car.appendChild(d)};
-  // SUV coupe: dài 200 (đầu xe ở +x), rộng 80, cao 76 tính từ mặt đất (y = 38 - độ cao)
-  face(200,36,'translate3d(0,10px,40px)','cb s1');face(200,36,'translate3d(0,10px,-40px)','cb s2');
-  face(80,36,'translate3d(100px,10px,0) rotateY(90deg)','cb s1','<i class="hl" style="left:4px"></i><i class="hl" style="right:4px"></i><i class="gk"></i>');
-  face(80,36,'translate3d(-100px,10px,0) rotateY(90deg)','cb s2','<i class="tl" style="left:3px"></i><i class="tl" style="right:3px"></i><i class="tb"></i>');
-  face(200,80,'translate3d(0,-8px,0) rotateX(90deg)','cb tp');face(200,80,'translate3d(0,28px,0) rotateX(90deg)','bt');
-  face(160,30,'translate3d(-20px,-23px,34px)','tz','<i class="w1"></i><i class="w2"></i>');face(160,30,'translate3d(-20px,-23px,-34px)','tz','<i class="w1"></i><i class="w2"></i>');
-  face(68,48.8,'translate3d(34px,-22px,0) rotateZ(-55deg) rotateY(90deg)','gl');
-  face(68,46.5,'translate3d(-77px,-24px,0) rotateZ(64.5deg) rotateY(90deg)','gg');
-  face(70,68,'translate3d(-21px,-35px,0) rotateX(90deg)','cb tp');
-  [[58,1],[58,-1],[-58,1],[-58,-1]].forEach(([x,z])=>{face(44,44,'translate3d('+x+'px,19px,'+z*40.4+'px)','wa');face(38,38,'translate3d('+x+'px,19px,'+z*41+'px)','wt');face(38,38,'translate3d('+x+'px,19px,'+z*44+'px)','wt');face(38,38,'translate3d('+x+'px,19px,'+z*47+'px)','wh')});
-  let ang=-35,raf=0,last=0,drag=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const paint=()=>{car.style.transform='rotateY('+ang+'deg)'};
-  const tick=t=>{if(hi.hidden){raf=0;return}if(!drag&&!still)ang+=(t-(last||t))*0.024;last=t;paint();raf=requestAnimationFrame(tick)};
+  let ang=0,off=0,raf=0,drag=null;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paint=t=>{car.style.transform='translateX(-50%) rotateY('+((still?0:Math.sin(t/1500)*11)+off).toFixed(2)+'deg)'};
+  const tick=t=>{if(hi.hidden){raf=0;return}if(!drag)off*=0.95;paint(t);raf=requestAnimationFrame(tick)};
   const sc=$('hiSc');sc.addEventListener('pointerdown',e=>{drag={x:e.clientX};try{sc.setPointerCapture(e.pointerId)}catch(_){}});
-  sc.addEventListener('pointermove',e=>{if(!drag)return;ang+=(e.clientX-drag.x)*0.6;drag.x=e.clientX;paint()});
+  sc.addEventListener('pointermove',e=>{if(!drag)return;off=Math.max(-40,Math.min(40,off+(e.clientX-drag.x)*0.35));drag.x=e.clientX;paint(performance.now())});
   const up=()=>{drag=null};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
-  const fit=()=>{const w=Math.min(innerWidth,460);hi.style.setProperty('--cs',Math.max(.9,Math.min(1.55,(w-60)/230)).toFixed(2))};
+  const fit=()=>{};
   const offGet=()=>{try{return localStorage.getItem(HOFF)==='1'}catch(e){return false}};
   function hiClose(mark){hi.hidden=true;document.body.style.overflow='';if(mark){try{localStorage.setItem(HK,today())}catch(e){}}}
   function hiOpen(){const h=new Date().getHours(),y=ymd(new Date(Date.now()-864e5)),n=(typeof logs!=='undefined'?logs:[]).filter(x=>x.date===y).length;
     $('hiG').textContent=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
     $('hiQ').textContent=n?'Hôm qua đã ghi '+n+' lần sạc, đổ. Còn thiếu lần nào không?':'Hôm qua anh có sạc điện hay đổ xăng không?';
     $('hiYes').textContent=n?'Còn thiếu, nhập thêm':'Có, nhập ngay';$('hiNo').textContent=n?'Đủ rồi, vào ứng dụng':'Không, vào ứng dụng';
-    fit();hi.hidden=false;document.body.style.overflow='hidden';last=0;if(!raf)raf=requestAnimationFrame(tick);setTimeout(()=>$('hiYes').focus(),50)}
+    fit();hi.hidden=false;document.body.style.overflow='hidden';off=0;if(!raf)raf=requestAnimationFrame(tick);setTimeout(()=>$('hiYes').focus(),50)}
   $('hiNo').onclick=()=>hiClose(true);
   $('hiYes').onclick=()=>{hiClose(true);pickShow(true)};
   addEventListener('resize',()=>{if(!hi.hidden)fit()});
@@ -1312,7 +1290,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 20.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 21.'}).catch(()=>{});
 </script>
 </body>
 </html>
