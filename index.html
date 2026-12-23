@@ -167,6 +167,10 @@ section[data-v=tong-quan]{padding-bottom:110px}
 #tmpBox{width:100%;max-width:440px;margin:0 auto auto;padding:14px 16px}
 #tmpBox .msg:empty{display:none}
 #tmpRes .tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.odo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.odo2 .btn{height:auto;aspect-ratio:1/.86;border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:4px}
+.odo2 .t1{font-size:19px;font-weight:800;line-height:1.15;margin-top:auto}
+.odo2 .t2{font-size:13px;font-weight:500;line-height:1.3;opacity:.85}
 .thB{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-weight:600}.thB[aria-pressed=true]{background:var(--sky);color:#0A2540;border-color:var(--sky)}
 #hi{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 22px);background:radial-gradient(120% 70% at 50% 38%,var(--p2) 0,var(--bg) 70%);color:var(--ink);overflow:hidden}
 #hi[hidden]{display:none}
@@ -276,7 +280,10 @@ themeApply(themeGet());
   <div id="odoAlert" hidden></div>
   <div id="xeAlert" hidden></div>
   <div class="hero gold" style="margin-top:10px" id="hero"></div>
-  <button type="button" class="btn b-ghost" data-tmp style="width:100%;margin-top:10px">Nhập ODO hiện tại, xem tạm</button>
+  <div class="odo2">
+    <button type="button" class="btn b-ghost" id="hTmp" data-tmp><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t1">ODO hiện tại</span><span class="t2">Xem tạm chi phí mỗi km, không lưu</span></button>
+    <button type="button" class="btn b-sky" id="hChot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M5 4h12l-2 4 2 4H5"/></svg><span class="t1">ODO cuối tháng</span><span class="t2">Chốt số chính thức của tháng</span></button>
+  </div>
   <div class="card" style="margin-top:14px;padding:16px">
     <div class="row"><div style="font-weight:600">Km điện, xăng</div><button class="lnk" data-go="theo-thang" style="margin:-12px 0 -12px">Xem tất cả</button></div>
     <div style="display:flex;gap:14px;font-size:12px;color:var(--mute);margin:4px 0 2px"><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--sky)"></span>EV (điện)</span><span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:var(--pink)"></span>HEV (xăng)</span></div>
@@ -444,7 +451,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 23</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 24</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -691,7 +698,7 @@ function renderLife(){const box=$('life'),o=openM();box.hidden=!open.date;if(!op
   box.setAttribute('aria-label','Toàn kỳ '+(ok?fmt(r.dA)+' đồng mỗi km':'chưa có ODO'));box.innerHTML=gauge(ok?r.dA:NaN)+'<span class="c">'+(ok?'Toàn kỳ · đến '+monS(l.month):'Toàn kỳ · chưa có ODO')+'</span>'}
 function renderHome(){renderLife();const pl=$('h1a');pl.textContent=open.car||'+ Nhập biển số xe';pl.classList.toggle('empty',!open.car);if(open.car){pl.removeAttribute('data-go');pl.removeAttribute('role');pl.removeAttribute('tabindex')}else{pl.setAttribute('data-go','he-thong');pl.setAttribute('role','button');pl.setAttribute('tabindex','0')}
   const C=chots.slice().sort((a,b)=>b.month.localeCompare(a.month));const l=C[0];
-  if(!l){$('hero').innerHTML='<div class="sub" style="margin:0">Chưa có số liệu theo tháng</div><div style="font-size:20px;font-weight:600;margin-top:6px">'+(open.date?'Cuối tháng, nhập ODO EV và HEV để xem chi phí mỗi km.':'Bắt đầu bằng số đầu kỳ khi nhận xe.')+'</div><button class="btn b-sky" style="margin-top:14px" data-go="'+(open.date?'theo-thang':'he-thong')+'">'+(open.date?'Nhập ODO cuối tháng':'Nhập số đầu kỳ')+'</button>';}
+  if(!l){$('hero').innerHTML='<div class="sub" style="margin:0">Chưa có số liệu theo tháng</div><div style="font-size:20px;font-weight:600;margin-top:6px">'+(open.date?'Nhập ODO EV và HEV để xem chi phí mỗi km.':'Bắt đầu bằng số đầu kỳ khi nhận xe.')+'</div>'+(open.date?'':'<button class="btn b-sky" style="margin-top:14px" data-go="he-thong">Nhập số đầu kỳ</button>');}
   else{const {r,note}=monthResult(l);
     $('hero').innerHTML='<div class="row" style="align-items:center"><div style="min-width:0"><div class="sub lbl" style="margin:0;white-space:nowrap">Bình quân '+monS(l.month)+'</div>'+(note?'<div class="sub" style="margin:2px 0 0;font-size:13px">'+esc(note)+'</div>':'')+'<div style="display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#0A2540;background:'+(isTemp(l)?'#FFC94A':'#9FF0C0')+';border-radius:99px;padding:3px 10px">'+(isTemp(l)?'ODO tạm':'Đã chốt ODO')+'</div></div><div style="display:flex;align-items:baseline;gap:6px;flex:none"><div class="big" style="font-size:48px">'+fmt(r.dA)+'</div><div class="unit" style="font-size:14px">đ/km</div></div></div><div class="g2" style="margin-top:14px">'+tile('e',r.dE,r.cE,r.kmE)+tile('x',r.dX,r.cX,r.kmX)+'</div>'}
   const cnt=(from,to)=>{const P=live().filter(o=>{const m=o.date.slice(0,7);return(!from||m>from)&&m<=to&&(!openM()||m>=openM())});return{ne:P.filter(o=>o.kind==='e').length,nx:P.filter(o=>o.kind==='x').length}};
@@ -856,7 +863,7 @@ function chotRun(){const m=chotM(),p=prevChot(m),b=p||open,ev=odoNum($('cEV').va
 $('cEV').oninput=$('cHEV').oninput=$('cRE').oninput=$('cRX').oninput=chotRun;
 function openChot(m){fillChotSel(m||today().slice(0,7));$('cMsg').textContent='';armed='';$('chotWrap').hidden=false;document.body.style.overflow='hidden'}
 function closeChot(){if($('chotWrap').hidden)return;$('chotWrap').hidden=true;document.body.style.overflow=''}
-$('bOpenChot').onclick=()=>openChot();$('cClose').onclick=closeChot;
+$('bOpenChot').onclick=()=>openChot();$('hChot').onclick=()=>{if(!open.date){toast('Chưa nhập được','Nhập số đầu kỳ ở mục Hệ thống trước.',1);go('he-thong');return}go('theo-thang');openChot()};$('cClose').onclick=closeChot;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChot()});
 $('bDelOdo').onclick=()=>confirmBtn($('bDelOdo'),async()=>{const m=chotM();const old=chotOf(m),ok=()=>{chotSync();closeChot();offerUndo('Đã xóa ODO '+monL(m).toLowerCase(),'odo',old&&{...old,id:'m-'+m})};try{await wait(del('odo','m-'+m),ok);ok()}catch(e){if(e&&e.slow)toast(SLOWT,'Mạng chậm hoặc mất. Kiểm tra lại sau.',1);flash($('cMsg'),e&&e.slow?SLOWT+'.':'Không xóa được, thử lại.',1)}});
 $('bChot').onclick=async()=>{const m=chotM(),ev=odoNum($('cEV').value),hev=odoNum($('cHEV').value),re=remNum('cRE'),rx=remNum('cRX');
@@ -1291,7 +1298,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 23.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 24.'}).catch(()=>{});
 </script>
 </body>
 </html>
