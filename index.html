@@ -168,9 +168,10 @@ section[data-v=tong-quan]{padding-bottom:110px}
 #tmpBox .msg:empty{display:none}
 #tmpRes .tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .odo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.odo2 .btn{height:auto;aspect-ratio:1/.86;border-radius:20px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;gap:4px}
-.odo2 .t1{font-size:19px;font-weight:800;line-height:1.15;margin-top:auto}
-.odo2 .t2{font-size:13px;font-weight:500;line-height:1.3;opacity:.85}
+.odo2 .btn{height:auto;border-radius:16px;padding:11px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;row-gap:3px;align-items:center;text-align:left}
+.odo2 svg{grid-row:1;grid-column:1;width:22px;height:22px}
+.odo2 .t1{grid-row:1;grid-column:2;font-size:16px;font-weight:800;line-height:1.15;white-space:nowrap}
+.odo2 .t2{grid-row:2;grid-column:1/-1;font-size:13px;font-weight:500;line-height:1.3;opacity:.85}
 .thB{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-weight:600}.thB[aria-pressed=true]{background:var(--sky);color:#0A2540;border-color:var(--sky)}
 #hi{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 22px);background:radial-gradient(120% 70% at 50% 38%,var(--p2) 0,var(--bg) 70%);color:var(--ink);overflow:hidden}
 #hi[hidden]{display:none}
@@ -281,8 +282,8 @@ themeApply(themeGet());
   <div id="xeAlert" hidden></div>
   <div class="hero gold" style="margin-top:10px" id="hero"></div>
   <div class="odo2">
-    <button type="button" class="btn b-ghost" id="hTmp" data-tmp><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t1">ODO hiện tại</span><span class="t2">Xem tạm chi phí mỗi km, không lưu</span></button>
-    <button type="button" class="btn b-sky" id="hChot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M5 4h12l-2 4 2 4H5"/></svg><span class="t1">ODO cuối tháng</span><span class="t2">Chốt số chính thức của tháng</span></button>
+    <button type="button" class="btn b-ghost" id="hTmp" data-tmp><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="t1">ODO hiện tại</span><span class="t2">Xem tạm, không lưu</span></button>
+    <button type="button" class="btn b-sky" id="hChot"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M5 4h12l-2 4 2 4H5"/></svg><span class="t1">ODO cuối tháng</span><span class="t2">Chốt số chính thức</span></button>
   </div>
   <div class="card" style="margin-top:14px;padding:16px">
     <div class="row"><div style="font-weight:600">Km điện, xăng</div><button class="lnk" data-go="theo-thang" style="margin:-12px 0 -12px">Xem tất cả</button></div>
@@ -451,7 +452,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 24</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 26</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -1298,7 +1299,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 24.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 26.'}).catch(()=>{});
 </script>
 </body>
 </html>
