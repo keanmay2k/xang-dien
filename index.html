@@ -444,7 +444,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 21</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 22</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -483,7 +483,7 @@ themeApply(themeGet());
     <div role="group" aria-label="Chọn giao diện" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button type="button" class="thB" data-th="toi">Tối xanh</button><button type="button" class="thB" data-th="hong">Hồng pastel</button><button type="button" class="thB" data-th="trang">Trắng</button><button type="button" class="thB" data-th="auto">Theo máy</button></div>
     <div class="sub" style="font-size:13px;margin-top:8px">Đổi ngay, chỉ lưu trên máy này. "Theo máy" tự sáng hoặc tối theo cài đặt điện thoại.</div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button type="button" class="thB" id="hiPrev" style="height:44px">Xem màn chào</button><button type="button" class="thB" id="hiTog" style="height:44px" aria-pressed="true">Màn chào: Bật</button></div>
-    <div class="sub" style="font-size:13px;margin-top:8px">Mỗi ngày hỏi một lần: hôm qua có sạc điện hay đổ xăng không. Chỉ lưu trên máy này.</div>
+    <div class="sub" style="font-size:13px;margin-top:8px">Mỗi lần mở ứng dụng (hoặc quay lại sau hơn 30 giây) đều chào và hỏi hôm qua có sạc điện hay đổ xăng không. Chỉ lưu trên máy này.</div>
   </div>
   <div class="gh">Pin</div>
   <div class="card" style="padding:12px 16px">
@@ -1272,25 +1272,26 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
   const up=()=>{drag=null};sc.addEventListener('pointerup',up);sc.addEventListener('pointercancel',up);
   const fit=()=>{};
   const offGet=()=>{try{return localStorage.getItem(HOFF)==='1'}catch(e){return false}};
-  function hiClose(mark){hi.hidden=true;document.body.style.overflow='';if(mark){try{localStorage.setItem(HK,today())}catch(e){}}}
+  function hiClose(){hi.hidden=true;document.body.style.overflow=''}
   function hiOpen(){const h=new Date().getHours(),y=ymd(new Date(Date.now()-864e5)),n=(typeof logs!=='undefined'?logs:[]).filter(x=>x.date===y).length;
     $('hiG').textContent=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
     $('hiQ').textContent=n?'Hôm qua đã ghi '+n+' lần sạc, đổ. Còn thiếu lần nào không?':'Hôm qua anh có sạc điện hay đổ xăng không?';
     $('hiYes').textContent=n?'Còn thiếu, nhập thêm':'Có, nhập ngay';$('hiNo').textContent=n?'Đủ rồi, vào ứng dụng':'Không, vào ứng dụng';
     fit();hi.hidden=false;document.body.style.overflow='hidden';off=0;if(!raf)raf=requestAnimationFrame(tick);setTimeout(()=>$('hiYes').focus(),50)}
-  $('hiNo').onclick=()=>hiClose(true);
-  $('hiYes').onclick=()=>{hiClose(true);pickShow(true)};
+  $('hiNo').onclick=()=>hiClose();
+  $('hiYes').onclick=()=>{hiClose();pickShow(true)};
   addEventListener('resize',()=>{if(!hi.hidden)fit()});
   const tg=$('hiTog'),mark=()=>{const on=!offGet();tg.setAttribute('aria-pressed',on?'true':'false');tg.textContent='Màn chào: '+(on?'Bật':'Tắt')};
   tg.onclick=()=>{try{if(offGet())localStorage.removeItem(HOFF);else localStorage.setItem(HOFF,'1')}catch(e){}mark()};mark();
   $('hiPrev').onclick=hiOpen;
-  let seen='';try{seen=localStorage.getItem(HK)||''}catch(e){}
-  if(!offGet()&&seen!==today())hiOpen()}
+  if(!offGet())hiOpen();
+  let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}
+    if(away&&Date.now()-away>30000&&hi.hidden&&!offGet())hiOpen();away=0})}
 }
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 21.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 22.'}).catch(()=>{});
 </script>
 </body>
 </html>
