@@ -170,9 +170,8 @@ section[data-v=tong-quan]{padding-bottom:110px}
 .thB{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--p2);color:var(--ink);font-weight:600}.thB[aria-pressed=true]{background:var(--sky);color:#0A2540;border-color:var(--sky)}
 </style>
 <script>
-/* Giao diện: tối xanh (mặc định), đen, trắng, theo máy. Lưu trên máy này. */
-const THK='bs6theme',THEMES={den:`:root{color-scheme:dark;--bg:#000;--p1:#0B141D;--p2:#101B27;--line:#25384B;--line2:#17252F;--mute:#9DB3C8}
-html,body{background:#000}nav.tabs,#fab{background:#0B141D}#gate,#chotWrap{background:rgba(0,0,0,.82)}`,trang:`:root{color-scheme:light;--bg:#F4F7FB;--p1:#FFFFFF;--p2:#EEF3F9;--line:#C9D7E6;--line2:#E1E9F2;--ink:#0A2540;--mute:#5B7490;--sky:#0B7BC5;--pink:#E0245E;--pk2:#D1235A;--ok:#14804A;--gold:rgba(184,134,30,.55)}
+/* Giao diện: tối xanh (mặc định), hồng pastel, trắng, theo máy. Lưu trên máy này. */
+const THK='bs6theme',THEMES={trang:`:root{color-scheme:light;--bg:#F4F7FB;--p1:#FFFFFF;--p2:#EEF3F9;--line:#C9D7E6;--line2:#E1E9F2;--ink:#0A2540;--mute:#5B7490;--sky:#0B7BC5;--pink:#E0245E;--pk2:#D1235A;--ok:#14804A;--gold:rgba(184,134,30,.55)}
 html,body{background:#F4F7FB;color:#0A2540}
 .card,.hero{box-shadow:0 1px 3px rgba(10,37,64,.08)}
 .tile{background:#F4F7FB;border-color:rgba(184,134,30,.4)}
@@ -204,11 +203,38 @@ text[fill="#A9C3DD"]{fill:#5B7490}
 #bars div[style*="color:#fff"]{color:#0A2540!important}
 [stroke="#8FD3FF"]{stroke:#0B7BC5}[stroke="#A9C3DD"]{stroke:#5B7490}[stroke="#FF7FA3"]{stroke:#D1235A}
 .thB[aria-pressed=true]{color:#fff}`};
-function themeGet(){try{return localStorage.getItem(THK)||'toi'}catch(e){return 'toi'}}
+THEMES.hong=THEMES.trang+`
+:root{--bg:#FFF1F6;--p1:#FFF9FB;--p2:#FFE6EF;--line:#F2C4D6;--line2:#F9DCE7;--ink:#4A2336;--mute:#96647A;--sky:#D9578A}
+html,body{background:#FFF1F6;color:#4A2336}
+.card,.hero{box-shadow:0 1px 4px rgba(217,87,138,.14)}
+.tile{background:#FFF1F6;border-color:rgba(217,87,138,.35)}
+.gold .lbl{color:#B5476F}
+#top .brand small{color:#B5476F}
+#top .brand small::before,#top .brand small::after{background:linear-gradient(90deg,transparent,#D9578A)}
+#top .brand>span{background:linear-gradient(180deg,#4A2336 20%,#9A5A78 52%,#4A2336 80%);-webkit-background-clip:text;background-clip:text}
+#top .brand b{-webkit-text-fill-color:#D9578A}
+.plate{background:#fff;box-shadow:inset 0 0 0 1.5px #4A2336,0 0 0 1px #F2C4D6}
+nav.tabs,#fab{background:#FFF9FB;border-color:#F5D0DF}
+nav.tabs{box-shadow:0 -2px 10px rgba(217,87,138,.10)}
+#fab{box-shadow:0 4px 18px rgba(217,87,138,.20)}
+.b-sky{background:#D9578A;color:#fff}.b-pink{background:#C2185B;color:#fff}
+.chip[aria-pressed=true],.seg3[aria-pressed=true]{background:#D9578A;border-color:#D9578A;color:#fff}
+.chip.soft[aria-pressed=true]{background:#FFD9E6;color:#4A2336;border-color:#D9578A}
+.ic.e{background:#E3F1FB}.ic.x{background:#FFD9E6}
+.dt,.fld input,.lrow input,.fld select{color:#4A2336}
+#gate,#chotWrap{background:rgba(255,226,238,.82)}
+#undo{background:#4A2336;color:#fff}#uB{background:#fff;color:#4A2336}
+#bNew{background:linear-gradient(180deg,#EE86AE,#D9578A)!important;color:#fff!important;box-shadow:0 6px 18px rgba(217,87,138,.4)}
+.navb{background:#FFF9FB;color:#C2185B}
+#life svg path[stroke="#fff"]{stroke:#4A2336}
+#life svg path[fill="#fff"]{fill:#4A2336;stroke:#fff}
+#bars div[style*="color:#fff"]{color:#4A2336!important}
+text[fill="#A9C3DD"]{fill:#96647A}[stroke="#A9C3DD"]{stroke:#96647A}`;
+function themeGet(){try{const v=localStorage.getItem(THK);return v&&(v==='auto'||THEMES[v]||v==='toi')?v:'toi'}catch(e){return 'toi'}}
 function themeApply(k){let t=k;if(k==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'trang':'toi';
   let el=document.getElementById('thm');if(!el){el=document.createElement('style');el.id='thm';document.head.appendChild(el)}
   el.textContent=THEMES[t]||'';
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='trang'?'#F4F7FB':t==='den'?'#000000':'#0A2540'}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='trang'?'#F4F7FB':t==='hong'?'#FFF1F6':'#0A2540'}
 themeApply(themeGet());
 </script>
 
@@ -394,7 +420,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 17</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 18</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -430,7 +456,7 @@ themeApply(themeGet());
   <div class="msg" id="oMsg" role="status"></div>
   <div class="gh">Giao diện</div>
   <div class="card" style="padding:12px 16px">
-    <div role="group" aria-label="Chọn giao diện" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button type="button" class="thB" data-th="toi">Tối xanh</button><button type="button" class="thB" data-th="den">Đen</button><button type="button" class="thB" data-th="trang">Trắng</button><button type="button" class="thB" data-th="auto">Theo máy</button></div>
+    <div role="group" aria-label="Chọn giao diện" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button type="button" class="thB" data-th="toi">Tối xanh</button><button type="button" class="thB" data-th="hong">Hồng pastel</button><button type="button" class="thB" data-th="trang">Trắng</button><button type="button" class="thB" data-th="auto">Theo máy</button></div>
     <div class="sub" style="font-size:13px;margin-top:8px">Đổi ngay, chỉ lưu trên máy này. "Theo máy" tự sáng hoặc tối theo cài đặt điện thoại.</div>
   </div>
   <div class="gh">Pin</div>
@@ -1204,7 +1230,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 17.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 18.'}).catch(()=>{});
 </script>
 </body>
 </html>
