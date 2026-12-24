@@ -341,6 +341,11 @@ themeApply(themeGet());
       <label class="card" style="padding:12px 14px;display:block"><span class="sub" style="margin:0;font-size:13px" id="lQty">Số kWh</span><input id="iQty" type="text" inputmode="decimal" autocomplete="off" style="display:block;width:100%;background:transparent;border:0;font-size:30px;font-weight:500;padding:2px 0 0"></label>
       <label class="card" style="padding:12px 14px;display:block"><span class="sub" style="margin:0;font-size:13px" id="lPrice">Đơn giá (đ/kWh)</span><input id="iPrice" type="text" inputmode="decimal" autocomplete="off" style="display:block;width:100%;background:transparent;border:0;font-size:30px;font-weight:500;padding:2px 0 0"></label>
     </div>
+    <div id="pctBox" class="card" style="margin-top:12px;padding:12px 14px">
+      <div style="font-weight:600;font-size:15px">Không có đồng hồ kWh? Tính từ % pin</div>
+      <div class="g2" style="margin-top:8px;gap:8px"><label class="fld">Sạc từ (%)<input id="iP1" type="text" inputmode="decimal" autocomplete="off" placeholder="ví dụ 20"></label><label class="fld">Đến (%)<input id="iP2" type="text" inputmode="decimal" autocomplete="off" placeholder="ví dụ 100"></label></div>
+      <div class="sub" id="iPH" style="font-size:13px;margin:8px 0 0" role="status"></div>
+    </div>
     <div class="card" style="margin-top:16px;overflow:hidden">
       <div class="lrow"><label for="iDate" style="color:var(--mute)">Ngày</label><div style="display:flex;align-items:center;gap:8px"><input type="text" id="iDate" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" class="dt"><span class="dpk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8FD3FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" tabindex="-1" aria-label="Chọn trên lịch" data-pick-for="iDate"></span></div></div>
       <div class="lrow" style="justify-content:flex-end;gap:8px;min-height:48px"><button type="button" class="mini" data-day="0">Hôm nay</button><button type="button" class="mini" data-day="1">Hôm qua</button><button type="button" class="mini" data-day="2">Hôm kia</button></div>
@@ -480,7 +485,7 @@ themeApply(themeGet());
 <!-- ===== ĐẦU KỲ ===== -->
 <section data-v="he-thong" hidden aria-labelledby="h1e">
   <div class="row" style="align-items:flex-end">
-    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 27</b></div></div>
+    <div><h1 id="h1e">Hệ thống</h1><div class="sub">Nhập các thông tin ban đầu · <b>Bản 28</b></div></div>
   </div>
   <div class="gh">Thông tin xe</div>
   <div class="card" style="overflow:hidden">
@@ -525,6 +530,10 @@ themeApply(themeGet());
   <div class="card" style="padding:12px 16px">
     <label class="fld">1% pin chạy được (km)<input id="sPct" type="text" inputmode="decimal" autocomplete="off" placeholder="ví dụ 1,7"></label>
     <div class="sub" id="sPctMsg" style="font-size:13px;margin-top:6px" role="status">Khai một lần. Khi nhập % pin ở ODO cuối tháng, phần mềm tự đổi ra km còn đi được.</div>
+    <label class="fld" style="margin-top:12px">Dung lượng pin (kWh)<input id="sCap" type="text" inputmode="decimal" autocomplete="off" placeholder="18,3"></label>
+    <div class="sub" id="sCapMsg" style="font-size:13px;margin-top:6px" role="status">Dùng để đổi % pin đã sạc ra kWh khi ghi nhận sạc điện.</div>
+    <label class="fld" style="margin-top:12px">Hao hụt khi sạc (%), không bắt buộc<input id="sLoss" type="text" inputmode="decimal" autocomplete="off" placeholder="để trống nếu không tính"></label>
+    <div class="sub" id="sLossMsg" style="font-size:13px;margin-top:6px" role="status">Điện lấy từ ổ cắm thường nhiều hơn điện vào pin vài phần trăm. Để trống thì kWh tính đúng bằng điện vào pin.</div>
   </div>
   <div class="gh">Dữ liệu<span id="bakInfo"></span></div>
   <div class="card" style="overflow:hidden">
@@ -758,7 +767,7 @@ function lastPrice(k){const l=live().filter(o=>o.kind===k&&o.price).sort((a,b)=>
 function setKind(k){kind=k;const on=(b,c)=>{b.style.background=c;b.style.color=c==='transparent'?'var(--mute)':'#0A2540';b.setAttribute('aria-pressed',c!=='transparent')};
   on($('tE'),k==='e'?'#8FD3FF':'transparent');on($('tX'),k==='x'?'#FF5C8A':'transparent');
   $('tE').innerHTML=BOLT(k==='e'?'#0A2540':'#A9C3DD')+'Sạc điện';$('tX').innerHTML=PUMP(k==='x'?'#0A2540':'#A9C3DD')+'Đổ xăng';
-  $('lQty').textContent=k==='e'?'Số kWh':'Số lít';$('lPrice').textContent='Đơn giá (đ/'+UNIT[k]+')';$('lPlace').textContent=k==='e'?'Nơi sạc':'Nơi đổ';
+  $('pctBox').hidden=k!=='e';$('lQty').textContent=k==='e'?'Số kWh':'Số lít';$('lPrice').textContent='Đơn giá (đ/'+UNIT[k]+')';$('lPlace').textContent=k==='e'?'Nơi sạc':'Nơi đổ';
   if(!PL[k].includes(place))place=PL[k][0];renderPlaces();if(!editId){$('iPrice').value=money(lastPrice(k));autoNote()}calc()}
 function renderPlaces(){$('places').innerHTML=PL[kind].map(p=>'<button type="button" class="chip soft" aria-pressed="'+(p===place)+'" data-pl="'+esc(p)+'">'+esc(p)+'</button>').join('')}
 $('places').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;place=b.dataset.pl;renderPlaces();if(!editId)autoNote()};
@@ -795,7 +804,7 @@ $('form').onsubmit=async e=>{e.preventDefault();
 let pend=null;
 function formSig(){return[editId,kind,getD('iDate'),numQ($('iQty').value),num($('iPrice').value),place,$('iNote').value.trim()].join('|')}
 function edit(id){const o=live().find(x=>x.id===id);if(!o)return;editId=id;place=PL[o.kind].includes(o.place)?o.place:'Khác';setKind(o.kind);
-  setD('iDate',o.date);$('iNote').value=o.note||'';$('iQty').value=dec(o.qty);$('iPrice').value=money(o.price);calc();
+  $('iP1').value=$('iP2').value='';$('iPH').textContent='';setD('iDate',o.date);$('iNote').value=o.note||'';$('iQty').value=dec(o.qty);$('iPrice').value=money(o.price);calc();
   $('bSave').textContent='Cập nhật';$('bCancel').hidden=false;$('h1b').textContent='Sửa ghi nhận';go('nhap')}
 
 // ---- nhật ký ----
@@ -961,6 +970,28 @@ function pinWire(p){const N=$(p+'Pin'),R=$(p+'RE'),H=$(p+'PinH');
     if(!k){H.textContent='Chưa khai "1% pin chạy được" ở mục Hệ thống (ví dụ 1,7). Tạm thời nhập thẳng km ở dưới.';return}
     const km=Math.round(n*k);R.value=money(km);H.textContent=n+'% × '+money(k)+' km = '+fmt(km)+' km (sửa thẳng ô km nếu cần).';R.dispatchEvent(new Event('input'))}}
 ['c','tmp','g'].forEach(pinWire);
+const CAPK='bs6cap',LOSSK='bs6loss',CAP0=18.3;
+function capGet(){try{const v=parseFloat(localStorage.getItem(CAPK));return v>0?v:CAP0}catch(e){return CAP0}}
+function lossGet(){try{const v=parseFloat(localStorage.getItem(LOSSK));return v>0&&v<50?v:0}catch(e){return 0}}
+{const f2=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:2}),P=x=>parseFloat(String(x).trim().replace(',','.'));
+  const run=()=>{const a=$('iP1').value,b=$('iP2').value,H=$('iPH');if(a.trim()===''&&b.trim()===''){H.textContent='Nhập hai ô thì ô số kWh tự tính. Hoặc nhập thẳng kWh ở trên.';return}
+    const p1=P(a),p2=P(b);if(a.trim()===''||b.trim()===''){H.textContent='Nhập đủ cả hai ô: sạc từ bao nhiêu % đến bao nhiêu %.';return}
+    if(!Number.isFinite(p1)||!Number.isFinite(p2)||p1<0||p2>100||p1>100||p2<0){H.textContent='Pin chỉ nhập từ 0 đến 100.';return}
+    if(p2<=p1){H.textContent='Ô "Đến" phải lớn hơn ô "Từ".';return}
+    const cap=capGet(),loss=lossGet(),bat=(p2-p1)/100*cap,kwh=Math.round(bat/(1-loss/100)*100)/100;
+    $('iQty').value=dec(kwh);$('iQty').dispatchEvent(new Event('input'));
+    H.textContent='('+f2(p2)+' − '+f2(p1)+')% × '+f2(cap)+' kWh'+(loss?' ÷ (1 − '+f2(loss)+'%)':'')+' = '+f2(kwh)+' kWh. Sửa thẳng ô kWh nếu cần.'};
+  $('iP1').oninput=$('iP2').oninput=run;$('iPH').textContent='Nhập hai ô thì ô số kWh tự tính. Hoặc nhập thẳng kWh ở trên.';
+  const bind=(id,key,msg,min,max,def,ok)=>{const S=$(id),M=$(msg);if(!S)return;const stored=()=>{try{return localStorage.getItem(key)}catch(e){return null}};
+    S.value=stored()?money(parseFloat(stored())):(def?money(def):'');
+    S.onchange=()=>{const t=S.value.trim().replace(',','.'),v=+t;
+      if(t===''){try{localStorage.removeItem(key)}catch(e){}M.style.color='';M.textContent=def?'Đã về mặc định '+money(def)+'.':'Đã xóa, không tính hao hụt.';if(def)S.value=money(def);return}
+      if(!Number.isFinite(v)||v<=min||v>=max){M.style.color='var(--pk2)';M.textContent='Số không hợp lệ.';return}
+      try{localStorage.setItem(key,String(v))}catch(e){M.style.color='var(--pk2)';M.textContent='Không lưu được trên trình duyệt này.';return}
+      S.value=money(v);M.style.color='var(--ok)';M.textContent=ok(v)}};
+  bind('sCap',CAPK,'sCapMsg',0,200,CAP0,v=>'Đã lưu: pin '+money(v)+' kWh. Sạc 20% đến 100% là '+f2(0.8*v)+' kWh vào pin.');
+  bind('sLoss',LOSSK,'sLossMsg',0,50,0,v=>'Đã lưu: hao hụt '+money(v)+'%. Phần mềm cộng thêm vào số kWh khi tính từ % pin.')}
+
 function pinClear(p){const N=$(p+'Pin');if(N)N.value='';const H=$(p+'PinH');if(H)H.textContent=PINHINT}
 {const S=$('sPct');if(S){S.value=pctGet()?money(pctGet()):'';S.onchange=()=>{const t=S.value.trim().replace(',','.'),v=+t,m=$('sPctMsg');
   if(t===''){try{localStorage.removeItem(PCTK)}catch(e){}m.textContent='Đã xóa.';return}
@@ -1327,7 +1358,7 @@ $('qSave').onclick=async()=>{const r=qRes;if(!r)return;qClose();qFill(r);await $
 </script>
 <script>
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 27.'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{const s=document.getElementById('status');if(s)s.textContent='Dữ liệu lưu trên máy này. Đã sẵn sàng dùng khi mất mạng. Bản 28.'}).catch(()=>{});
 </script>
 </body>
 </html>
